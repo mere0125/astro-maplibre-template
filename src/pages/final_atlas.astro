@@ -1,0 +1,174 @@
+---
+import { url } from "@lib/utils";
+import AtlasResponsePlot from "@components/AtlasResponsePlot.astro";
+import "../styles/final-atlas.css";
+
+const title = "The Temporary Forest";
+const description = "A narrative atlas of vacant land, historical aerial photographs, and vegetation in East New York. By Mere Cui.";
+const chapters = [
+  { id: "the-city", title: "The city" },
+  { id: "two-dates", title: "Two earlier dates" },
+  { id: "vegetation", title: "Vegetation" },
+  { id: "field-notes", title: "Field questions" },
+];
+const imagePath = (id: string, year: string) => url(`images/assignment04/${id}_${year}.webp`);
+const pairedLots = [
+  { id: "3037250012", address: "492 Glenmore Avenue", response: "92.3%", description: "Aerial image of 492 Glenmore Avenue with green vegetation visible inside the outlined lot." },
+  { id: "3040630052", address: "943 Dumont Avenue", response: "0.3%", description: "Aerial image of 943 Dumont Avenue with a mostly gray surface visible inside the outlined lot." },
+];
+const historyRows = [
+  { first: "Open ground", second: "Open ground", count: 8, included: true },
+  { first: "Building visible", second: "Open ground", count: 6, included: true },
+  { first: "Building visible", second: "Building visible", count: 7, included: false },
+  { first: "Open ground", second: "Building visible", count: 1, included: false },
+  { first: "Unresolved across one or both dates", second: "", count: 14, included: false },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <title>{title} | Narrative Atlas by Mere Cui</title>
+  </head>
+  <body class="atlas-body" id="top">
+    <a href="#atlas-main" class="atlas-skip">Skip to the atlas</a>
+    <header class="atlas-header">
+      <a class="atlas-wordmark" href="#top">The Temporary Forest</a>
+      <nav aria-label="Atlas chapters">
+        {chapters.map((chapter) => <a href={`#${chapter.id}`}>{chapter.title}</a>)}
+        <a href="#sources">Sources</a>
+      </nav>
+    </header>
+
+    <main id="atlas-main">
+      <section class="atlas-hero atlas-width" aria-labelledby="atlas-title">
+        <div class="atlas-intro">
+          <p class="atlas-kicker">Narrative atlas <span>Desk crit draft</span></p>
+          <h1 id="atlas-title">The Temporary<br />Forest</h1>
+          <p class="atlas-deck">What can you learn about a piece of land once the city has called it vacant?</p>
+          <p class="atlas-byline">Mere Cui <span>November 2026</span></p>
+          <a class="atlas-text-link" href="#the-city">Begin with the city <span class="atlas-leaf" aria-hidden="true"></span></a>
+        </div>
+
+        <figure class="atlas-pair">
+          <div class="atlas-pair-grid">
+            {pairedLots.map((lot) => (
+              <div class="atlas-pair-lot">
+                <img src={imagePath(lot.id, "2022")} alt={lot.description} width="512" height="512" decoding="async" />
+                <div class="atlas-pair-label"><span>{lot.address}</span><strong>{lot.response}</strong></div>
+              </div>
+            ))}
+          </div>
+          <figcaption>2022 USDA NAIP aerial images at the same scale. The pale outlines follow current tax-lot boundaries. Percentages show the share of valid parcel pixels above an NDVI of 0.20.</figcaption>
+        </figure>
+
+        <p class="atlas-hero-note">Both lots appeared open in 1996 and 2018, and both are recorded as vacant in 2026. In between, their 2022 aerial images show two very different surfaces.</p>
+      </section>
+
+      <section class="atlas-chapter atlas-width" id="the-city" aria-labelledby="city-title">
+        <div class="atlas-chapter-intro">
+          <p class="atlas-kicker">New York City</p>
+          <h2 id="city-title">Where the city records vacancy</h2>
+          <p>New York City’s 2026 MapPLUTO release lists <strong>24,663</strong> tax lots as Vacant Land. The map locates <strong>24,213</strong> of them. The other 450 records have missing or empty map geometries.</p>
+          <p>This citywide inventory gives the atlas a starting point. At the scale of a single lot, we can compare that label with what was visible on the ground in earlier aerial photographs.</p>
+          <a class="atlas-text-link" href={url("assignment_04/")}>Explore the city map <span class="atlas-leaf" aria-hidden="true"></span></a>
+        </div>
+
+        <figure class="atlas-locator">
+          <img src={url("images/final-atlas/city-locator.webp")} width="1500" height="1200" loading="lazy" decoding="async" alt="Map of all five New York City boroughs with plotted vacant tax lots and the East New York study window in Brooklyn." />
+          <figcaption>Each point locates one mappable vacant tax lot in MapPLUTO 26v2. The outlined window marks the East New York pilot. Borough outlines are derived from <a href="https://data.cityofnewyork.us/City-Government/2020-Neighborhood-Tabulation-Areas-NTAs-/9nt8-h7nd">NYC Planning’s 2020 Neighborhood Tabulation Areas</a>.</figcaption>
+        </figure>
+      </section>
+
+      <section class="atlas-chapter atlas-width" id="two-dates" aria-labelledby="history-title">
+        <div class="atlas-chapter-intro">
+          <p class="atlas-kicker">East New York</p>
+          <h2 id="history-title">How a lot became open ground</h2>
+          <p>In the study window, 254 vacant-land records matched current parcel boundaries. The 36 largest matched lots were compared against New York City’s 1996 and 2018 aerial images.</p>
+          <p>At 743 Blake Avenue, a building is visible in the first photograph and open ground in the second. The two photographs give us a time window for the change.</p>
+        </div>
+
+        <figure class="atlas-archive">
+          <div class="atlas-pair-grid">
+            <div><img src={imagePath("3037750150", "1996")} alt="1996 aerial photograph of 743 Blake Avenue. A building is visible inside the parcel outline." width="512" height="512" loading="lazy" decoding="async" /><div class="atlas-year"><strong>1996</strong><span>Building visible</span></div></div>
+            <div><img src={imagePath("3037750150", "2018")} alt="2018 aerial photograph of 743 Blake Avenue. The outlined lot appears open." width="512" height="512" loading="lazy" decoding="async" /><div class="atlas-year"><strong>2018</strong><span>Open ground</span></div></div>
+          </div>
+          <figcaption>743 Blake Avenue, NYC archival aerial photography. The current lot boundary is drawn on both images.</figcaption>
+        </figure>
+
+        <div class="atlas-history-count">
+          <table>
+            <caption>What the two photographs show across the 36 lots</caption>
+            <thead><tr><th scope="col">1996</th><th scope="col">2018</th><th scope="col">Lots</th></tr></thead>
+            <tbody>
+              {historyRows.map((row) => (
+                <tr class:list={[{ "atlas-included": row.included }]}>
+                  {row.second ? <><td>{row.first}</td><td>{row.second}</td></> : <td colspan="2">{row.first}</td>}
+                  <td>{row.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>The shaded rows are the 14 lots used for the 2022 vegetation comparison. All 14 appeared open in the 2018 image.</p>
+        </div>
+      </section>
+
+      <section class="atlas-chapter atlas-width atlas-vegetation" id="vegetation" aria-labelledby="vegetation-title">
+        <div class="atlas-chapter-intro">
+          <p class="atlas-kicker">East New York <span>2022</span></p>
+          <h2 id="vegetation-title">Did the earlier open lots look greener?</h2>
+          <p>Each point represents one lot. Both groups vary widely, with medians of <strong>63.1%</strong> and <strong>63.6%</strong>. The two lots at the start belong to the same group and sit at opposite ends of the chart.</p>
+          <p>These fourteen lots give a descriptive comparison. The image dates show when the ground appeared open, and the years between those dates remain uncertain.</p>
+        </div>
+
+        <div class="atlas-chart"><AtlasResponsePlot /></div>
+
+        <div class="atlas-field-link">
+          <p>See the fourteen lot outlines together, then click a parcel to compare its dated images with the NDVI view.</p>
+          <a class="atlas-text-link" href={url("assignment_04/#surfaces")}>Open the parcel folio <span class="atlas-leaf" aria-hidden="true"></span></a>
+        </div>
+      </section>
+
+      <section class="atlas-chapter atlas-width" id="field-notes" aria-labelledby="field-title">
+        <div class="atlas-chapter-intro">
+          <p class="atlas-kicker">From the sidewalk</p>
+          <h2 id="field-title">What would I look for on site?</h2>
+          <p>The aerial evidence helps choose where to look next. I would revisit lots with different surfaces and check how they look from the public sidewalk, with a dated photograph and a short note for each visit.</p>
+        </div>
+
+        <dl class="atlas-questions">
+          <div><dt>Vegetation form</dt><dd>Can I see a canopy, shrubs, or plants close to the ground?</dd></div>
+          <div><dt>Edges and access</dt><dd>Where are the fences and gates, and what is visible from the street?</dd></div>
+          <div><dt>Signs of change</dt><dd>Do I see recent mowing, clearing, paving, or construction?</dd></div>
+        </dl>
+        <p class="atlas-field-status">Draft scope. The parcel comparison focuses on East New York. Additional comparison areas, sidewalk observations, and citywide analysis of canopy, heat vulnerability, and development are proposed work.</p>
+      </section>
+
+      <section class="atlas-chapter atlas-width atlas-sources" id="sources" aria-labelledby="sources-title">
+        <div class="atlas-chapter-intro">
+          <p class="atlas-kicker">Methods and credits</p>
+          <h2 id="sources-title">Reading the evidence</h2>
+          <p>The source dates refer to different kinds of evidence. Each map and image retains its own date.</p>
+        </div>
+        <div class="atlas-source-main">
+          <dl class="atlas-source-list">
+            <div><dt>1996 and 2018</dt><dd>Two archival views from <a href="https://maps.nyc.gov/">NYC’s aerial imagery services</a>. The interpretation records visible conditions inside present-day parcel boundaries.</dd></div>
+            <div><dt>2022</dt><dd><a href="https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP_plus/ImageServer">USDA NAIP</a> imagery. NDVI compares near-infrared and red reflectance. The atlas reports the share of valid image pixels assigned to each lot with NDVI above 0.20. This exploratory threshold measures vegetation response in the imagery.</dd></div>
+            <div><dt>2026</dt><dd><a href="https://www.nyc.gov/content/planning/pages/resources/datasets/mappluto-pluto-change">NYC Planning’s MapPLUTO 26v2</a> uses land-use code 11 for Vacant Land. Current lot geometry for the East New York study was matched from <a href="https://www.nyc.gov/assets/finance/jump/digitaxmaps.html">NYC Finance tax-lot data</a> by borough, block and lot ID.</dd></div>
+          </dl>
+          <div class="atlas-resource-links">
+            <a href={url("data/assignment04/field_register.csv")} download>Download the fourteen-lot register</a>
+            <a href={url("assignment_04/#surfaces")}>Explore the interactive evidence</a>
+            <a href={url("assignment05-code-provenance.txt")}>Code origins and AI contribution</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="atlas-footer"><div class="atlas-width"><p>The Temporary Forest <span>Mere Cui</span></p><a href="#top">Back to the beginning <span class="atlas-leaf" aria-hidden="true"></span></a></div></footer>
+  </body>
+</html>

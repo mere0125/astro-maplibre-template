@@ -1,0 +1,28 @@
+The Temporary Forest
+Assignment 5 - Narrative Atlas
+Mere Cui - November 2026
+
+The November desk-crit draft uses the existing Astro repository and material
+developed for Assignments 2, 3, and 4. The web atlas sequences the citywide
+inventory, an archival pair, the pilot NDVI comparison, and field questions.
+Its interactive companion is the Assignment 4 map.
+
+Course Astro template
+https://github.com/design-practices/astro-maplibre-template
+
+Assignment 4 source notes, data lineage and assistance
+https://mere0125.github.io/astro-maplibre-template/assignment04-code-provenance.txt
+
+The historical and 2022 aerial excerpts and the parcel measurements are
+reused from that project. The fourteen-lot register contains the numerical
+values. The atlas chart represents individual lots and both group medians.
+The locator plots one representative point per mappable vacant parcel.
+
+Codex helped draft and implement the Astro page, CSS, accessible figure,
+city locator script and English editorial text for this draft. It also
+checked the working site and traced the figures to the underlying data.
+The accompanying Assignment 4 notes describe earlier code contributions.
+
+The current draft covers verified administrative records and image-based
+comparisons. Field observations and the wider comparative analyses listed
+in the full proposal remain future work.

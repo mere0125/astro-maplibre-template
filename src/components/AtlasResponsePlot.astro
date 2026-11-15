@@ -1,0 +1,280 @@
+---
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+type HistoryGroup = "open_in_both" | "built_then_open";
+type Parcel = {
+  bbl: string;
+  address: string;
+  veg_pct: number;
+  history_group: HistoryGroup;
+};
+
+// The downloadable register and this layer carry the same full-precision
+// measurements. Load the layer during the build so the chart works without JS.
+const source = await readFile(resolve("public/data/assignment04/parcels.geojson"), "utf8");
+const parcels = (JSON.parse(source) as { features: { properties: Parcel }[] }).features.map(
+  ({ properties }) => properties,
+);
+const histories: { id: HistoryGroup; label: string; color: string }[] = [
+  { id: "open_in_both", label: "Open in 1996 and 2018", color: "#3c6650" },
+  { id: "built_then_open", label: "Building visible in 1996, open in 2018", color: "#8e503b" },
+];
+
+const groups = histories.map((history) => {
+  const entries = parcels
+    .filter((parcel) => parcel.history_group === history.id)
+    .sort((a, b) => a.veg_pct - b.veg_pct);
+  if (!entries.length || entries.some(({ veg_pct }) => !Number.isFinite(veg_pct) || veg_pct < 0 || veg_pct > 100)) {
+    throw new Error(`Invalid vegetation response values for ${history.id}`);
+  }
+  const middle = Math.floor(entries.length / 2);
+  const median = entries.length % 2
+    ? entries[middle].veg_pct
+    : (entries[middle - 1].veg_pct + entries[middle].veg_pct) / 2;
+
+  // Offset nearby observations vertically so every parcel stays visible.
+  const lastInLane: number[] = [];
+  const marks = entries.map((parcel) => {
+    const freeLane = lastInLane.findIndex((last) => parcel.veg_pct - last >= 8);
+    const lane = freeLane < 0 ? lastInLane.length : freeLane;
+    lastInLane[lane] = parcel.veg_pct;
+    return { parcel, lane };
+  });
+  return { ...history, entries, median, marks, lanes: lastInLane.length };
+});
+const ticks = [0, 25, 50, 75, 100];
+---
+
+<figure class="response-figure" aria-labelledby="response-plot-title" aria-describedby="response-plot-description">
+  <figcaption>
+    <h3 id="response-plot-title">Vegetation response by historical condition</h3>
+    <p id="response-plot-description">Share of valid 2022 aerial-image pixels assigned to each lot with NDVI above 0.20.</p>
+  </figcaption>
+  <p class="response-key"><span><i class="key-dot" aria-hidden="true"></i> One lot</span><span><i class="key-line" aria-hidden="true"></i> Group median</span></p>
+
+  <div class="response-panel">
+    {groups.map((group) => (
+      <div class="response-row" style={`--group-ink:${group.color}`}>
+        <div class="response-label">
+          <strong>{group.label}</strong>
+          <span>{group.entries.length} lots, median {group.median.toFixed(1)}%</span>
+        </div>
+        <div class="response-track" aria-hidden="true" style={`--track-height:${Math.max(68, (group.lanes + 1) * 17)}px`}>
+          {ticks.map((tick) => <i class="gridline" style={`--position:${tick}%`}></i>)}
+          <i class="median-mark" style={`--position:${group.median}%`}></i>
+          {group.marks.map(({ parcel, lane }) => (
+            <i class="parcel-mark" style={`--position:${parcel.veg_pct}%; --height:${(lane + 1) * 100 / (group.lanes + 1)}%`}></i>
+          ))}
+        </div>
+      </div>
+    ))}
+    <div class="response-row axis-row" aria-hidden="true">
+      <div class="response-axis">
+        {ticks.map((tick) => <span style={`--position:${tick}%`}>{tick}%</span>)}
+      </div>
+    </div>
+  </div>
+
+  <details class="response-data">
+    <summary>View parcel values</summary>
+    <table>
+      <thead><tr><th scope="col">Parcel address</th><th scope="col">Tax lot ID</th><th scope="col">Response</th></tr></thead>
+      {groups.map((group) => (
+        <tbody>
+          <tr><th scope="rowgroup" colspan="3">{group.label}</th></tr>
+          {group.entries.map((parcel) => (
+            <tr>
+              <th scope="row" class="response-address">{parcel.address.toLowerCase()}</th>
+              <td>{parcel.bbl}</td>
+              <td>{parcel.veg_pct.toFixed(1)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+  </details>
+</figure>
+
+<style>
+  .response-figure {
+    margin: 0;
+    padding: clamp(1.2rem, 3vw, 2rem);
+    color: #29392e;
+    background: #f8f6ee;
+    border: 1px solid #c3cbb7;
+    font-family: "Times New Roman", Times, serif;
+  }
+
+  .response-figure h3 {
+    font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+    font-weight: 400;
+    line-height: 1.2;
+    margin: 0 0 .38rem;
+  }
+
+  #response-plot-description,
+  .response-key {
+    margin: 0;
+    font-size: .98rem;
+    line-height: 1.42;
+  }
+
+  .response-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem 1.1rem;
+    margin-block: .9rem .8rem;
+  }
+
+  .response-key span {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+  }
+
+  .key-dot {
+    width: .65rem;
+    height: .65rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .key-line {
+    height: .85rem;
+    border-inline-start: 2px solid currentColor;
+  }
+
+  .response-row {
+    display: grid;
+    grid-template-columns: minmax(9.5rem, 29%) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .response-label {
+    display: grid;
+    gap: .3rem;
+    padding-block: .4rem;
+    line-height: 1.18;
+  }
+
+  .response-label strong {
+    font-size: 1.08rem;
+    font-weight: 400;
+    color: var(--group-ink);
+  }
+
+  .response-label span,
+  .response-axis {
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .response-track,
+  .response-axis {
+    grid-column: 2;
+    position: relative;
+    margin-inline: .92rem;
+  }
+
+  .response-track {
+    height: var(--track-height);
+  }
+
+  .gridline,
+  .median-mark {
+    position: absolute;
+    inset-block: 0;
+    left: var(--position);
+    border-inline-start: 1px solid #d1d5c7;
+    transform: translateX(-50%);
+  }
+
+  .median-mark {
+    inset-block: 14%;
+    border-inline-start: 2px solid var(--group-ink);
+  }
+
+  .parcel-mark {
+    position: absolute;
+    top: var(--height);
+    left: var(--position);
+    width: .68rem;
+    height: .68rem;
+    box-sizing: content-box;
+    transform: translate(-50%, -50%);
+    border: 1px solid #f8f6ee;
+    border-radius: 50%;
+    background: var(--group-ink);
+  }
+
+  .response-axis {
+    height: 1.5rem;
+    border-block-start: 1px solid #858d7d;
+  }
+
+  .response-axis span {
+    position: absolute;
+    top: .27rem;
+    left: var(--position);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .response-data {
+    margin-top: 1rem;
+    font-size: .95rem;
+  }
+
+  .response-data summary {
+    color: #365442;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+
+  .response-data table {
+    margin-top: .8rem;
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: .92rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .response-data th,
+  .response-data td {
+    padding: .26rem .3rem;
+    border-bottom: 1px solid #d1d5c7;
+  }
+
+  .response-data th[scope="rowgroup"] {
+    padding-top: .68rem;
+  }
+
+  .response-address {
+    font-weight: 400;
+    text-transform: capitalize;
+  }
+
+  @media (max-width: 42rem) {
+    .response-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .response-row + .response-row:not(.axis-row) {
+      margin-top: .65rem;
+    }
+
+    .response-track,
+    .response-axis {
+      grid-column: 1;
+    }
+
+    .response-data table {
+      font-size: .8rem;
+    }
+  }
+</style>
