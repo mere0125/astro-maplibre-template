@@ -97,6 +97,7 @@ function initializeCabinet(root: HTMLElement) {
     let visible = true;
     let disposed = false;
     let contextLost = false;
+    let loadedImages = 0;
     const draw = () => {
       frame = 0;
       if (!disposed && visible && !document.hidden) renderer.render(scene, camera);
@@ -161,6 +162,8 @@ function initializeCabinet(root: HTMLElement) {
         textures.push(texture);
         material.map = texture;
         material.needsUpdate = true;
+        loadedImages += 1;
+        resize();
         requestDraw();
       }, undefined, () => { /* The permanent flat collection remains available. */ });
     });
@@ -177,7 +180,7 @@ function initializeCabinet(root: HTMLElement) {
       camera.bottom = -halfWidth / aspect;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
-      const showCollection = window.innerWidth > 700 && !contextLost;
+      const showCollection = window.innerWidth > 700 && !contextLost && loadedImages === parcels.length;
       root.classList.toggle("is-ready", showCollection);
       viewControls.hidden = !showCollection;
       selectedScale.hidden = !showCollection || viewMode !== "selected";
@@ -196,9 +199,6 @@ function initializeCabinet(root: HTMLElement) {
     const viewObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) requestDraw(); });
     viewObserver.observe(stage);
     resize();
-    root.classList.add("is-ready");
-    viewControls.hidden = false;
-    note.textContent = "Choose a cutout to read its record. Drag sideways to turn the collection.";
 
     const hit = (event: PointerEvent) => {
       const bounds = renderer.domElement.getBoundingClientRect();
@@ -222,7 +222,7 @@ function initializeCabinet(root: HTMLElement) {
       }
       const index = hit(event);
       renderer.domElement.style.cursor = index === undefined ? "grab" : "pointer";
-      highlight(index ?? selected);
+      renderer.domElement.title = index === undefined ? "" : parcels[index].address + " - " + parcels[index].veg_pct.toFixed(1) + "%";
     };
     const onUp = (event: PointerEvent) => {
       if (!down) return;
