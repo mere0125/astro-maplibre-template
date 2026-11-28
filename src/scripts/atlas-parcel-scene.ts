@@ -74,7 +74,7 @@ function initializeCabinet(root: HTMLElement) {
     if (destroyed) return;
     let renderer: import("three").WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
     } catch { return; }
     if (destroyed) { renderer.dispose(); return; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
@@ -90,19 +90,17 @@ function initializeCabinet(root: HTMLElement) {
     const textures: import("three").Texture[] = [];
     const geometry = new THREE.PlaneGeometry(8, 8);
     const loader = new THREE.TextureLoader();
-    let frame = 0;
     let yaw = 0;
     let elevation = .94;
     let viewMode: "tilted" | "flat" | "selected" = "tilted";
-    let visible = true;
     let disposed = false;
     let contextLost = false;
     let loadedImages = 0;
-    const draw = () => {
-      frame = 0;
-      if (!disposed && visible && !document.hidden) renderer.render(scene, camera);
+    // Discrete draws keep the static collection current after texture loads,
+    // tab restoration and input, without relying on a queued animation frame.
+    const requestDraw = () => {
+      if (!disposed && !document.hidden) renderer.render(scene, camera);
     };
-    const requestDraw = () => { if (!frame && !disposed) frame = requestAnimationFrame(draw); };
     const frameHalfWidth = (aspect: number) => {
       if (viewMode === "selected") return Math.max(4.6, 4.6 * aspect);
       const extentX = Math.max(...planes.map((plane) => Math.abs(plane.position.x) + 4));
@@ -213,7 +211,7 @@ function initializeCabinet(root: HTMLElement) {
     positionCamera();
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(stage);
-    const viewObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) requestDraw(); });
+    const viewObserver = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) requestDraw(); });
     viewObserver.observe(stage);
     resize();
 
@@ -287,7 +285,6 @@ function initializeCabinet(root: HTMLElement) {
     renderer.domElement.addEventListener("webglcontextlost", onContextLost);
     cleanupScene = () => {
       disposed = true;
-      cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       viewObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
