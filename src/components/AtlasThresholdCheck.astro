@@ -1,0 +1,72 @@
+---
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+type Group = { id: string; label: string; count: number; median_vegetation_pct: number };
+type Reading = { threshold: number; groups: Group[] };
+const data = JSON.parse(await readFile(resolve("public/data/final-atlas/threshold-sensitivity.json"),"utf8")) as {thresholds:number[];group_summaries:Reading[]};
+const readings = data.group_summaries;
+const baseline = readings.find(r=>r.threshold===.2)!;
+const x = (t:number)=>70+(t-.1)/.3*660;
+const y = (p:number)=>235-p*2;
+const path = (id:string)=>readings.map((r,i)=>(i?"L":"M")+x(r.threshold).toFixed(2)+","+y(r.groups.find(g=>g.id===id)!.median_vegetation_pct).toFixed(2)).join(" ");
+---
+<section class="threshold-check" aria-labelledby="threshold-title" data-threshold-check>
+ <div class="threshold-intro"><h3 id="threshold-title">The cutoff changes the reading.</h3><p>The chart above keeps the original 0.20 cutoff. Here, the same fourteen lots are measured again with seven cutoffs. Choose one to see how the two group medians change.</p></div>
+ <fieldset class="threshold-controls"><legend>Count pixels with NDVI greater than</legend>
+  {readings.map(r=><label><input type="radio" name="ndvi-cutoff" value={r.threshold.toFixed(2)} checked={r.threshold===.2}/><span>{r.threshold.toFixed(2)}</span></label>)}
+ </fieldset>
+ <div class="threshold-values" aria-live="polite" aria-atomic="true">
+  <p class="threshold-first"><span>Open in 1996 and 2018</span><strong data-group-value="open_in_both">{baseline.groups[0].median_vegetation_pct.toFixed(1)}%</strong><span>median of 8 lots</span></p>
+  <p class="threshold-second"><span>Building visible in 1996, open in 2018</span><strong data-group-value="built_then_open">{baseline.groups[1].median_vegetation_pct.toFixed(1)}%</strong><span>median of 6 lots</span></p>
+ </div>
+ <svg class="threshold-chart" viewBox="0 0 800 340" role="img" aria-labelledby="threshold-svg-title threshold-svg-desc">
+  <title id="threshold-svg-title">Median pixel shares at seven NDVI thresholds</title><desc id="threshold-svg-desc">Both group medians decrease as the cutoff rises. They are close at 0.20 and further apart at higher thresholds. All values are available in the table below.</desc>
+  {[0,25,50,75,100].map(t=><g><line x1="70" x2="730" y1={y(t)} y2={y(t)} stroke="#b8c6ac" stroke-width=".7"/><text x="56" y={y(t)+5} text-anchor="end">{t}%</text></g>)}
+  <path d={path("open_in_both")} fill="none" stroke="#3c6650" stroke-width="2.5"/>
+  <path d={path("built_then_open")} fill="none" stroke="#8e503b" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <line data-threshold-marker x1={x(.2)} x2={x(.2)} y1="25" y2="240" stroke="#293e30" stroke-width="1"/>
+  {readings.map(r=><g><text x={x(r.threshold)} y="266" text-anchor="middle">{r.threshold.toFixed(2)}</text>{r.groups.map(g=><circle cx={x(r.threshold)} cy={y(g.median_vegetation_pct)} r="4" fill={g.id==="open_in_both"?"#3c6650":"#8e503b"}/>)}</g>)}
+  <text x="400" y="330" text-anchor="middle">NDVI cutoff</text>
+ </svg>
+ <p class="threshold-reading" data-threshold-reading>At 0.20, the medians are close. At 0.30, they are 30.9% and 52.6%. The apparent similarity is sensitive to the cutoff.</p>
+ <p class="threshold-limit">Changing the cutoff does not turn spectral response into tree-canopy cover. These are descriptive comparisons of a small, selected sample, with no causal test of vacancy duration.</p>
+ <details class="threshold-table"><summary>All seven readings and verification</summary><table><thead><tr><th scope="col">Cutoff</th><th scope="col">Open at both dates</th><th scope="col">Building to open</th></tr></thead><tbody>{readings.map(r=><tr><th scope="row">{r.threshold.toFixed(2)}</th>{r.groups.map(g=><td>{g.median_vegetation_pct.toFixed(1)}%</td>)}</tr>)}</tbody></table><p>The retained NDVI raster was checked against the original red and near-infrared bands. All fourteen original 0.20 percentages, valid pixel counts and mean NDVI values were reproduced exactly. The downloadable calculation notes include source hashes and the per-parcel results.</p></details>
+ <script type="application/json" data-threshold-values set:html={JSON.stringify(readings).replace(/</g,"\u003c")}/>
+</section>
+<script>
+document.querySelectorAll<HTMLElement>("[data-threshold-check]").forEach(root=>{
+ const readings = JSON.parse(root.querySelector("[data-threshold-values]")!.textContent!) as {threshold:number;groups:{id:string;median_vegetation_pct:number}[]}[];
+ root.querySelectorAll<HTMLInputElement>('input[name="ndvi-cutoff"]').forEach(input=>input.addEventListener("change",()=>{
+  const cutoff=Number(input.value); const reading=readings.find(r=>r.threshold===cutoff)!;
+  reading.groups.forEach(group=>{root.querySelector('[data-group-value="'+group.id+'"]')!.textContent=group.median_vegetation_pct.toFixed(1)+"%"});
+  const marker=root.querySelector("[data-threshold-marker]")!;
+  marker.setAttribute("x1",String(70+(cutoff-.1)/.3*660));marker.setAttribute("x2",String(70+(cutoff-.1)/.3*660));
+ }));
+});
+</script>
+<style>
+ .threshold-check{max-width:76rem;margin:3rem auto 0;padding-top:2.2rem;border-top:1px solid #aab99d}
+ .threshold-intro{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+ .threshold-intro h3{font-size:clamp(1.7rem,3vw,2.8rem);font-weight:400;line-height:1.08;margin:0;letter-spacing:-.025em}
+ .threshold-intro p{font-size:1.05rem}
+ .threshold-controls{border:0;padding:0;margin:1.8rem 0;display:flex;gap:.5rem;flex-wrap:wrap}
+ .threshold-controls legend{font-size:1.05rem;margin-bottom:.7rem}
+ .threshold-controls label{position:relative;cursor:pointer}
+ .threshold-controls input{position:absolute;opacity:0}
+ .threshold-controls span{display:block;border:1px solid #899e7c;padding:.42rem .8rem;font-size:1.1rem;min-width:3.8rem;text-align:center}
+ .threshold-controls input:checked+span{background:#35583f;color:#f6f4e9;border-color:#35583f}
+ .threshold-controls input:focus-visible+span{outline:2px solid #854f3a;outline-offset:3px}
+ .threshold-values{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+ .threshold-values p{display:flex;flex-direction:column;font-size:1rem;margin:0;line-height:1.3}
+ .threshold-values strong{font-size:clamp(2rem,4vw,3.5rem);font-weight:400;line-height:1.2}
+ .threshold-first{color:#3c6650}.threshold-second{color:#8e503b}
+ .threshold-chart{display:block;width:100%;height:auto;overflow:visible;margin-block:1.2rem}
+ .threshold-chart text{font:16px "Times New Roman",Times,serif;fill:#354b35}
+ .threshold-reading{font-size:1.25rem;max-width:58rem}.threshold-limit{font-size:1.03rem;max-width:58rem}
+ .threshold-table{font-size:1.03rem;margin-top:1rem}
+ .threshold-table summary{cursor:pointer;text-decoration:underline;text-underline-offset:.24em;padding-block:.4rem}
+ .threshold-table table{border-collapse:collapse;width:100%;max-width:40rem;margin-block:1rem;text-align:left}
+ .threshold-table th{font-weight:400}.threshold-table :is(th,td){padding:.5rem;border-bottom:1px solid #b3c2a7}
+ .threshold-table p{max-width:58rem}
+  @media(max-width:720px){.threshold-intro{grid-template-columns:1fr;gap:1rem}.threshold-values{gap:1rem}.threshold-controls{gap:.4rem}.threshold-controls span{padding:.4rem .6rem;min-width:3.5rem}.threshold-chart{min-height:185px}.threshold-chart text{font-size:36px}}
+</style>

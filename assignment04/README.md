@@ -4,7 +4,7 @@ Assignment 4 - Representation and Interactivity
 
 Mere Cui - 10 November 2026
 
-This interactive field index carries the existing project from a citywide administrative inventory into a close reading of fourteen East New York lots. It accompanies the proposed narrative atlas. It does not replace the final atlas proposed as a static PDF.
+This interactive field index carries the existing project from a citywide administrative inventory into a close reading of fourteen East New York lots. It accompanies the completed narrative website at [final_atlas](https://mere0125.github.io/astro-maplibre-template/final_atlas/). The final format was revised from the proposal's static PDF to a website.
 
 The question is how to represent the living surfaces hidden within the category “vacant land” while keeping the limits of the evidence visible. The citywide map provides context. The East New York pilot provides historical snapshots and a measured vegetation response.
 

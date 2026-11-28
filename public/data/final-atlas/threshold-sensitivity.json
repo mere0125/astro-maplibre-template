@@ -1,0 +1,881 @@
+{
+  "schema_version": 1,
+  "analysis_date": "2026-11-27",
+  "imagery_year": 2022,
+  "baseline_threshold": 0.2,
+  "thresholds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4
+  ],
+  "sample_count": 14,
+  "method": {
+    "ndvi_formula": "(near infrared - red) / (near infrared + red)",
+    "source_bands": {
+      "red": 1,
+      "near_infrared": 4
+    },
+    "comparison": "strictly greater than the selected threshold",
+    "threshold_storage": "Threshold cast to float32, matching retained float32 NDVI and original NumPy comparison",
+    "denominator": "All source-valid pixels assigned to each parcel in the retained GDAL ALL_TOUCHED sample-ID raster; valid when red + near infrared > 0",
+    "geometry_and_assignment": "Retained current parcel geometry and existing sample-ID raster; no re-rasterisation or reassignment",
+    "summary": "Median of per-parcel percentages within each historical group; each parcel has equal weight",
+    "crs": "EPSG:3857 image grid; analytical comparisons use matching retained grids"
+  },
+  "quality_checks": {
+    "all_three_raster_grids_match": true,
+    "ndvi_matches_independent_red_nir_recomputation_exactly": true,
+    "sample_ids_match_original_statistics": true,
+    "all_14_original_and_published_pixel_counts_match": true,
+    "max_original_020_percentage_error": 0.0,
+    "max_published_register_020_percentage_error": 0.0,
+    "max_original_mean_ndvi_error": 0.0,
+    "all_responses_non_increasing_with_threshold": true,
+    "all_checks_passed": true
+  },
+  "sources": [
+    {
+      "id": "ndvi",
+      "file": "assignment03/data/processed/naip_2022_ndvi.tif",
+      "sha256": "7a2e144de45cb5a7262ba61e6d4632d5152ed3c0a64485f9c4d8bc2b6eb58049"
+    },
+    {
+      "id": "labels",
+      "file": "assignment03/data/analysis/parcel_labels_3857.tif",
+      "sha256": "b8c2cb5d50f9a3a525819252a040e8c4b2aaf261b672d24a80df513b754dfd5c"
+    },
+    {
+      "id": "naip",
+      "file": "assignment03/data/original/naip_2022_east_new_york_4band.tif",
+      "sha256": "85e6516e2aea0c52b005d6434433053517d1b6b2d5e1c8e84bfb5d3f9319e814"
+    },
+    {
+      "id": "original_statistics",
+      "file": "assignment03/data/analysis/parcel_vegetation_stats.csv",
+      "sha256": "69d76d4d942b129d826beb74c563f64dc54ea491a26b1b2b2becf1df9f3dbf93"
+    },
+    {
+      "id": "published_register",
+      "file": "tutorial_08_interactive_mapping/astro-maplibre-template/public/data/assignment04/field_register.csv",
+      "sha256": "4b1e534c833881b6a98e0b0e3385a033f598e0a8b90a84f28eef41a9dbc65de6"
+    }
+  ],
+  "software": {
+    "gdal": "3.12.3",
+    "numpy": "2.4.4"
+  },
+  "limitations": [
+    "Sensitivity describes the analytical threshold choice; thresholds are not biological definitions of vegetation or forest.",
+    "These 14 purposively selected parcels are not a representative citywide or neighbourhood sample.",
+    "NDVI percentages are assigned-pixel proportions, not exact ground-area or tree-canopy coverage.",
+    "The two historical groups record 1996 and 2018 snapshots, not exact or continuous vacancy durations.",
+    "The 2022 imagery does not establish present-day vegetation, biodiversity, habitat quality, cooling, public access or management.",
+    "Small descriptive group differences do not establish statistical significance, equivalence or a causal effect."
+  ],
+  "group_summaries": [
+    {
+      "threshold": 0.1,
+      "groups": [
+        {
+          "id": "open_in_both",
+          "label": "Open in 1996 and 2018",
+          "count": 8,
+          "median_vegetation_pct": 74.68839944938055,
+          "min_vegetation_pct": 2.5660964230171075,
+          "max_vegetation_pct": 100.0
+        },
+        {
+          "id": "built_then_open",
+          "label": "Building visible in 1996, open in 2018",
+          "count": 6,
+          "median_vegetation_pct": 78.25538088432722,
+          "min_vegetation_pct": 3.867403314917127,
+          "max_vegetation_pct": 95.00509683995922
+        }
+      ],
+      "median_difference_percentage_points_built_then_open_minus_open_in_both": 3.566981434946669
+    },
+    {
+      "threshold": 0.15,
+      "groups": [
+        {
+          "id": "open_in_both",
+          "label": "Open in 1996 and 2018",
+          "count": 8,
+          "median_vegetation_pct": 68.07439619572018,
+          "min_vegetation_pct": 0.6998444790046656,
+          "max_vegetation_pct": 99.28897917724734
+        },
+        {
+          "id": "built_then_open",
+          "label": "Building visible in 1996, open in 2018",
+          "count": 6,
+          "median_vegetation_pct": 68.71789874843013,
+          "min_vegetation_pct": 2.3480662983425415,
+          "max_vegetation_pct": 93.37410805300713
+        }
+      ],
+      "median_difference_percentage_points_built_then_open_minus_open_in_both": 0.6435025527099469
+    },
+    {
+      "threshold": 0.2,
+      "groups": [
+        {
+          "id": "open_in_both",
+          "label": "Open in 1996 and 2018",
+          "count": 8,
+          "median_vegetation_pct": 63.11700141633886,
+          "min_vegetation_pct": 0.3110419906687403,
+          "max_vegetation_pct": 92.33807266982622
+        },
+        {
+          "id": "built_then_open",
+          "label": "Building visible in 1996, open in 2018",
+          "count": 6,
+          "median_vegetation_pct": 63.63875535923087,
+          "min_vegetation_pct": 1.6574585635359116,
+          "max_vegetation_pct": 90.62181447502549
+        }
+      ],
+      "median_difference_percentage_points_built_then_open_minus_open_in_both": 0.5217539428920119
+    },
+    {
+      "threshold": 0.25,
+      "groups": [
+        {
+          "id": "open_in_both",
+          "label": "Open in 1996 and 2018",
+          "count": 8,
+          "median_vegetation_pct": 51.23319605864339,
+          "min_vegetation_pct": 0.07776049766718507,
+          "max_vegetation_pct": 88.24531516183987
+        },
+        {
+          "id": "built_then_open",
+          "label": "Building visible in 1996, open in 2018",
+          "count": 6,
+          "median_vegetation_pct": 58.75308561777316,
+          "min_vegetation_pct": 1.1049723756906076,
+          "max_vegetation_pct": 87.2579001019368
+        }
+      ],
+      "median_difference_percentage_points_built_then_open_minus_open_in_both": 7.519889559129773
+    },
+    {
+      "threshold": 0.3,
+      "groups": [
+        {
+          "id": "open_in_both",
+          "label": "Open in 1996 and 2018",
+          "count": 8,
+          "median_vegetation_pct": 30.87136862609848,
+          "min_vegetation_pct": 0.0,
+          "max_vegetation_pct": 86.03066439522998
+        },
+        {
+          "id": "built_then_open",
+          "label": "Building visible in 1996, open in 2018",
+          "count": 6,
+          "median_vegetation_pct": 52.59505868087134,
+          "min_vegetation_pct": 0.13812154696132595,
+          "max_vegetation_pct": 83.4862385321101
+        }
+      ],
+      "median_difference_percentage_points_built_then_open_minus_open_in_both": 21.72369005477286
+    },
+    {
+      "threshold": 0.35,
+      "groups": [
+        {
+          "id": "open_in_both",
+          "label": "Open in 1996 and 2018",
+          "count": 8,
+          "median_vegetation_pct": 17.66077390454157,
+          "min_vegetation_pct": 0.0,
+          "max_vegetation_pct": 82.70868824531516
+        },
+        {
+          "id": "built_then_open",
+          "label": "Building visible in 1996, open in 2018",
+          "count": 6,
+          "median_vegetation_pct": 39.73571954441124,
+          "min_vegetation_pct": 0.0,
+          "max_vegetation_pct": 77.87971457696227
+        }
+      ],
+      "median_difference_percentage_points_built_then_open_minus_open_in_both": 22.074945639869668
+    },
+    {
+      "threshold": 0.4,
+      "groups": [
+        {
+          "id": "open_in_both",
+          "label": "Open in 1996 and 2018",
+          "count": 8,
+          "median_vegetation_pct": 11.794072022404123,
+          "min_vegetation_pct": 0.0,
+          "max_vegetation_pct": 70.6984667802385
+        },
+        {
+          "id": "built_then_open",
+          "label": "Building visible in 1996, open in 2018",
+          "count": 6,
+          "median_vegetation_pct": 26.09793859079295,
+          "min_vegetation_pct": 0.0,
+          "max_vegetation_pct": 64.93374108053007
+        }
+      ],
+      "median_difference_percentage_points_built_then_open_minus_open_in_both": 14.303866568388827
+    }
+  ],
+  "parcels": [
+    {
+      "bbl": "3043150017",
+      "sample_id": 1,
+      "address": "680 ESSEX STREET",
+      "history_group": "open_in_both",
+      "history_label": "Open in 1996 and 2018",
+      "valid_pixel_count": 4854,
+      "original_vegetation_pct_at_020": 25.072105480016482,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 1512,
+          "vegetation_pct": 31.1495673671199
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 1310,
+          "vegetation_pct": 26.98805109188298
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 1217,
+          "vegetation_pct": 25.072105480016482
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 1146,
+          "vegetation_pct": 23.60939431396786
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 1027,
+          "vegetation_pct": 21.1578079934075
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 907,
+          "vegetation_pct": 18.68562010712814
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 753,
+          "vegetation_pct": 15.512978986402967
+        }
+      ]
+    },
+    {
+      "bbl": "3043130006",
+      "sample_id": 2,
+      "address": "NEW LOTS AVENUE",
+      "history_group": "open_in_both",
+      "history_label": "Open in 1996 and 2018",
+      "valid_pixel_count": 2711,
+      "original_vegetation_pct_at_020": 42.49354481741055,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 1357,
+          "vegetation_pct": 50.055330136481004
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 1285,
+          "vegetation_pct": 47.399483585392844
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 1152,
+          "vegetation_pct": 42.49354481741055
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 1010,
+          "vegetation_pct": 37.255625230542236
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 761,
+          "vegetation_pct": 28.070822574695686
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 451,
+          "vegetation_pct": 16.635927701954998
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 174,
+          "vegetation_pct": 6.418295831796385
+        }
+      ]
+    },
+    {
+      "bbl": "3040860001",
+      "sample_id": 3,
+      "address": "NEW LOTS AVENUE",
+      "history_group": "open_in_both",
+      "history_label": "Open in 1996 and 2018",
+      "valid_pixel_count": 1969,
+      "original_vegetation_pct_at_020": 91.82326053834434,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 1969,
+          "vegetation_pct": 100.0
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 1955,
+          "vegetation_pct": 99.28897917724734
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 1808,
+          "vegetation_pct": 91.82326053834434
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 1284,
+          "vegetation_pct": 65.21076688674454
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 663,
+          "vegetation_pct": 33.67191467750127
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 322,
+          "vegetation_pct": 16.353478923311325
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 159,
+          "vegetation_pct": 8.07516505840528
+        }
+      ]
+    },
+    {
+      "bbl": "3040630052",
+      "sample_id": 5,
+      "address": "943 DUMONT AVENUE",
+      "history_group": "open_in_both",
+      "history_label": "Open in 1996 and 2018",
+      "valid_pixel_count": 1286,
+      "original_vegetation_pct_at_020": 0.3110419906687403,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 33,
+          "vegetation_pct": 2.5660964230171075
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 9,
+          "vegetation_pct": 0.6998444790046656
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 4,
+          "vegetation_pct": 0.3110419906687403
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 1,
+          "vegetation_pct": 0.07776049766718507
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 0,
+          "vegetation_pct": 0.0
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 0,
+          "vegetation_pct": 0.0
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 0,
+          "vegetation_pct": 0.0
+        }
+      ]
+    },
+    {
+      "bbl": "3040150022",
+      "sample_id": 6,
+      "address": "2358 PITKIN AVENUE",
+      "history_group": "open_in_both",
+      "history_label": "Open in 1996 and 2018",
+      "valid_pixel_count": 1310,
+      "original_vegetation_pct_at_020": 83.74045801526717,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 1115,
+          "vegetation_pct": 85.1145038167939
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 1106,
+          "vegetation_pct": 84.42748091603053
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 1097,
+          "vegetation_pct": 83.74045801526717
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 1084,
+          "vegetation_pct": 82.74809160305342
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 1062,
+          "vegetation_pct": 81.06870229007633
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 972,
+          "vegetation_pct": 74.19847328244275
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 616,
+          "vegetation_pct": 47.02290076335878
+        }
+      ]
+    },
+    {
+      "bbl": "3037250012",
+      "sample_id": 10,
+      "address": "492 GLENMORE AVENUE",
+      "history_group": "open_in_both",
+      "history_label": "Open in 1996 and 2018",
+      "valid_pixel_count": 1266,
+      "original_vegetation_pct_at_020": 92.33807266982622,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 1246,
+          "vegetation_pct": 98.42022116903634
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 1233,
+          "vegetation_pct": 97.39336492890996
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 1169,
+          "vegetation_pct": 92.33807266982622
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 1090,
+          "vegetation_pct": 86.09794628751975
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 1000,
+          "vegetation_pct": 78.98894154818325
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 910,
+          "vegetation_pct": 71.87993680884675
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 762,
+          "vegetation_pct": 60.18957345971564
+        }
+      ]
+    },
+    {
+      "bbl": "3039940028",
+      "sample_id": 11,
+      "address": "2245 PITKIN AVENUE",
+      "history_group": "open_in_both",
+      "history_label": "Open in 1996 and 2018",
+      "valid_pixel_count": 1220,
+      "original_vegetation_pct_at_020": 39.91803278688524,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 784,
+          "vegetation_pct": 64.26229508196721
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 631,
+          "vegetation_pct": 51.721311475409834
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 487,
+          "vegetation_pct": 39.91803278688524
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 371,
+          "vegetation_pct": 30.40983606557377
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 270,
+          "vegetation_pct": 22.131147540983605
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 171,
+          "vegetation_pct": 14.01639344262295
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 92,
+          "vegetation_pct": 7.540983606557377
+        }
+      ]
+    },
+    {
+      "bbl": "3039980017",
+      "sample_id": 14,
+      "address": "650 GLENMORE AVENUE",
+      "history_group": "open_in_both",
+      "history_label": "Open in 1996 and 2018",
+      "valid_pixel_count": 1174,
+      "original_vegetation_pct_at_020": 90.28960817717207,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 1099,
+          "vegetation_pct": 93.61158432708689
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 1085,
+          "vegetation_pct": 92.4190800681431
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 1060,
+          "vegetation_pct": 90.28960817717207
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 1036,
+          "vegetation_pct": 88.24531516183987
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 1010,
+          "vegetation_pct": 86.03066439522998
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 971,
+          "vegetation_pct": 82.70868824531516
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 830,
+          "vegetation_pct": 70.6984667802385
+        }
+      ]
+    },
+    {
+      "bbl": "3037750150",
+      "sample_id": 15,
+      "address": "743 BLAKE AVENUE",
+      "history_group": "built_then_open",
+      "history_label": "Building visible in 1996, open in 2018",
+      "valid_pixel_count": 981,
+      "original_vegetation_pct_at_020": 90.62181447502549,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 932,
+          "vegetation_pct": 95.00509683995922
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 916,
+          "vegetation_pct": 93.37410805300713
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 889,
+          "vegetation_pct": 90.62181447502549
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 856,
+          "vegetation_pct": 87.2579001019368
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 819,
+          "vegetation_pct": 83.4862385321101
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 764,
+          "vegetation_pct": 77.87971457696227
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 637,
+          "vegetation_pct": 64.93374108053007
+        }
+      ]
+    },
+    {
+      "bbl": "3040170014",
+      "sample_id": 24,
+      "address": "465 CLEVELAND STREET",
+      "history_group": "built_then_open",
+      "history_label": "Building visible in 1996, open in 2018",
+      "valid_pixel_count": 724,
+      "original_vegetation_pct_at_020": 1.6574585635359116,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 28,
+          "vegetation_pct": 3.867403314917127
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 17,
+          "vegetation_pct": 2.3480662983425415
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 12,
+          "vegetation_pct": 1.6574585635359116
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 8,
+          "vegetation_pct": 1.1049723756906076
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 1,
+          "vegetation_pct": 0.13812154696132595
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 0,
+          "vegetation_pct": 0.0
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 0,
+          "vegetation_pct": 0.0
+        }
+      ]
+    },
+    {
+      "bbl": "3040640138",
+      "sample_id": 27,
+      "address": "636 CLEVELAND STREET",
+      "history_group": "built_then_open",
+      "history_label": "Building visible in 1996, open in 2018",
+      "valid_pixel_count": 716,
+      "original_vegetation_pct_at_020": 73.32402234636871,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 590,
+          "vegetation_pct": 82.40223463687151
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 550,
+          "vegetation_pct": 76.81564245810057
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 525,
+          "vegetation_pct": 73.32402234636871
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 495,
+          "vegetation_pct": 69.1340782122905
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 449,
+          "vegetation_pct": 62.709497206703915
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 347,
+          "vegetation_pct": 48.463687150837984
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 195,
+          "vegetation_pct": 27.23463687150838
+        }
+      ]
+    },
+    {
+      "bbl": "3037230008",
+      "sample_id": 29,
+      "address": "275 VERMONT STREET",
+      "history_group": "built_then_open",
+      "history_label": "Building visible in 1996, open in 2018",
+      "valid_pixel_count": 645,
+      "original_vegetation_pct_at_020": 53.95348837209303,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 478,
+          "vegetation_pct": 74.10852713178294
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 391,
+          "vegetation_pct": 60.62015503875969
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 348,
+          "vegetation_pct": 53.95348837209303
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 312,
+          "vegetation_pct": 48.372093023255815
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 274,
+          "vegetation_pct": 42.480620155038764
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 200,
+          "vegetation_pct": 31.007751937984494
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 161,
+          "vegetation_pct": 24.96124031007752
+        }
+      ]
+    },
+    {
+      "bbl": "3037230011",
+      "sample_id": 30,
+      "address": "265 VERMONT STREET",
+      "history_group": "built_then_open",
+      "history_label": "Building visible in 1996, open in 2018",
+      "valid_pixel_count": 681,
+      "original_vegetation_pct_at_020": 77.67988252569751,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 645,
+          "vegetation_pct": 94.7136563876652
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 587,
+          "vegetation_pct": 86.19676945668135
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 529,
+          "vegetation_pct": 77.67988252569751
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 491,
+          "vegetation_pct": 72.09985315712188
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 458,
+          "vegetation_pct": 67.25403817914831
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 412,
+          "vegetation_pct": 60.4992657856094
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 369,
+          "vegetation_pct": 54.18502202643172
+        }
+      ]
+    },
+    {
+      "bbl": "3039820007",
+      "sample_id": 35,
+      "address": "269 JEROME STREET",
+      "history_group": "built_then_open",
+      "history_label": "Building visible in 1996, open in 2018",
+      "valid_pixel_count": 665,
+      "original_vegetation_pct_at_020": 18.345864661654137,
+      "responses": [
+        {
+          "threshold": 0.1,
+          "pixels_above": 228,
+          "vegetation_pct": 34.285714285714285
+        },
+        {
+          "threshold": 0.15,
+          "pixels_above": 153,
+          "vegetation_pct": 23.007518796992482
+        },
+        {
+          "threshold": 0.2,
+          "pixels_above": 122,
+          "vegetation_pct": 18.345864661654137
+        },
+        {
+          "threshold": 0.25,
+          "pixels_above": 96,
+          "vegetation_pct": 14.43609022556391
+        },
+        {
+          "threshold": 0.3,
+          "pixels_above": 83,
+          "vegetation_pct": 12.481203007518797
+        },
+        {
+          "threshold": 0.35,
+          "pixels_above": 70,
+          "vegetation_pct": 10.526315789473683
+        },
+        {
+          "threshold": 0.4,
+          "pixels_above": 60,
+          "vegetation_pct": 9.022556390977442
+        }
+      ]
+    }
+  ]
+}

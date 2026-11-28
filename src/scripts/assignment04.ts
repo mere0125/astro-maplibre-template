@@ -393,6 +393,11 @@ if (root) {
       const reopenFolio = folioOpen;
       setScale(state.scale);
       if (reopenFolio) showSurfaces();
+      const requestedParcel = new URLSearchParams(window.location.search).get("parcel");
+      if (requestedParcel && byBBL.has(requestedParcel)) {
+        setScale("study");
+        selectParcel(requestedParcel, "2022");
+      }
       map.once("idle", () => { element("map-loading").hidden = true; });
     });
 

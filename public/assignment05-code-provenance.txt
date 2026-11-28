@@ -1,28 +1,42 @@
 The Temporary Forest
 Assignment 5 - Narrative Atlas
-Mere Cui - November 2026
+Mere Cui - 2026
 
-The November desk-crit draft uses the existing Astro repository and material
-developed for Assignments 2, 3, and 4. The web atlas sequences the citywide
-inventory, an archival pair, the pilot NDVI comparison, and field questions.
-Its interactive companion is the Assignment 4 map.
+This website curates existing work from Assignments 2, 3 and 4 into a
+narrative about administrative vacancy, archival conditions and 2022
+spectral vegetation response. Citywide records supply context; parcel
+conclusions are limited to a purposive East New York sample.
 
-Course Astro template
+Sources and course template
 https://github.com/design-practices/astro-maplibre-template
-
-Assignment 4 source notes, data lineage and assistance
 https://mere0125.github.io/astro-maplibre-template/assignment04-code-provenance.txt
 
-The historical and 2022 aerial excerpts and the parcel measurements are
-reused from that project. The fourteen-lot register contains the numerical
-values. The atlas chart represents individual lots and both group medians.
-The locator plots one representative point per mappable vacant parcel.
+Three.js
+https://threejs.org/
+The collection displays the actual retained 2022 RGB parcel cutouts on
+identically sized planes. Display positions are an arrangement for
+comparison, not geographic locations, terrain or measured plant height.
+Flat views, text records and a native chooser provide an alternative.
 
-Codex helped draft and implement the Astro page, CSS, accessible figure,
-city locator script and English editorial text for this draft. It also
-checked the working site and traced the figures to the underlying data.
-The accompanying Assignment 4 notes describe earlier code contributions.
+New threshold analysis
+scripts/check_final_threshold_sensitivity.py compares the retained NDVI
+and sample-ID rasters with a fresh NDVI calculation from source bands.
+It reproduces all fourteen original pixel counts, means and NDVI>0.20
+percentages exactly, then measures seven cutoffs from 0.10 to 0.40.
+public/data/final-atlas/threshold-sensitivity.json records every result,
+source hashes, methods, limitations and quality checks.
 
-The current draft covers verified administrative records and image-based
-comparisons. Field observations and the wider comparative analyses listed
-in the full proposal remain future work.
+The original 0.20 group medians are close (63.1 and 63.6 percent). At 0.30
+they are 30.9 and 52.6 percent. The apparent similarity depends on the
+cutoff. This is not a causal test or a tree-canopy/forest classification.
+No field observations, new canopy mapping, heat analysis or development
+analysis were completed for this atlas.
+
+Codex assistance
+Codex helped draft and revise the English text, implement Astro/CSS and
+TypeScript interactions, create the Three.js collection, write and run
+the threshold-verification script using QGIS-bundled Python/GDAL, and
+check the source data, build and working interface. The photographic
+surfaces are derived from real source imagery; no AI-generated vegetation
+or site photographs are used. The site retains explicit source dates
+and actual parcel identifiers throughout.
