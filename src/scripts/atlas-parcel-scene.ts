@@ -103,6 +103,16 @@ function initializeCabinet(root: HTMLElement) {
       if (!disposed && visible && !document.hidden) renderer.render(scene, camera);
     };
     const requestDraw = () => { if (!frame && !disposed) frame = requestAnimationFrame(draw); };
+    const frameHalfWidth = (aspect: number) => {
+      if (viewMode === "selected") return Math.max(4.6, 4.6 * aspect);
+      const extentX = Math.max(...planes.map((plane) => Math.abs(plane.position.x) + 4));
+      const extentZ = Math.max(...planes.map((plane) => Math.abs(plane.position.z) + 4));
+      const sine = Math.abs(Math.sin(yaw));
+      const cosine = Math.abs(Math.cos(yaw));
+      const horizontal = extentX * cosine + extentZ * sine;
+      const vertical = Math.sin(elevation) * (extentX * sine + extentZ * cosine);
+      return Math.max(horizontal, vertical * aspect) * 1.12;
+    };
     const positionCamera = () => {
       if (viewMode === "selected") {
         const plane = planes[selected];
@@ -117,6 +127,13 @@ function initializeCabinet(root: HTMLElement) {
       camera.position.set(radius * Math.sin(yaw) * Math.cos(elevation), radius * Math.sin(elevation), radius * Math.cos(yaw) * Math.cos(elevation));
       camera.up.set(0, elevation > 1.5 ? 0 : 1, elevation > 1.5 ? -1 : 0);
       camera.lookAt(0, 0, 0);
+      const aspect = Math.max(1, stage.clientWidth) / Math.max(1, stage.clientHeight);
+      const span = frameHalfWidth(aspect);
+      camera.left = -span;
+      camera.right = span;
+      camera.top = span / aspect;
+      camera.bottom = -span / aspect;
+      camera.updateProjectionMatrix();
       requestDraw();
     };
     // The bracket marks a common300-foot image square, not a parcel boundary.
@@ -173,7 +190,7 @@ function initializeCabinet(root: HTMLElement) {
       const aspect = width / height;
       // In the close view, frame the entire 8-unit (=300-foot) image square.
       // The orthographic projection keeps north up and provides an exact bar.
-      const halfWidth = viewMode === "selected" ? Math.max(4.6, 4.6 * aspect) : Math.max(24, 12 * aspect);
+      const halfWidth = frameHalfWidth(aspect);
       camera.left = -halfWidth;
       camera.right = halfWidth;
       camera.top = halfWidth / aspect;
@@ -215,6 +232,10 @@ function initializeCabinet(root: HTMLElement) {
     const onMove = (event: PointerEvent) => {
       if (down) {
         if (viewMode === "selected") return;
+        if (viewMode === "flat") {
+          viewMode = "tilted";
+          viewButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.cabinetView === "tilted")));
+        }
         yaw = Math.max(-.32, Math.min(.32, down.yaw + (event.clientX - down.x) * .0025));
         elevation = Math.max(.65, Math.min(Math.PI / 2, down.elevation + (event.clientY - down.y) * .002));
         positionCamera();
