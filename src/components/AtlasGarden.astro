@@ -2,6 +2,8 @@
 import { url } from "@lib/utils";
 const config = {
   signals: url("data/final-atlas/garden-signals.json"),
+  streetModels: url("data/final-atlas/street-models.json"),
+  image: url("images/assignment04/3037250012_2022.webp"),
   bbl: "3037250012",
   fern: url("models/garden/fern_02/fern_02_1k.gltf"),
   fernAlpha: url("models/garden/fern_02/textures/fern_02_alpha_1k.png"),
@@ -13,26 +15,28 @@ const config = {
   <div class="garden-image-fallback" aria-hidden="true"><img src={url("images/assignment04/3037250012_2022.webp")} alt="" width="512" height="512" fetchpriority="high"/></div>
   <div class="garden-world" data-garden-world aria-hidden="true"></div>
   <div class="garden-atmosphere" aria-hidden="true"></div>
+  <output class="garden-building-note" data-garden-building hidden></output>
   <div class="garden-heading">
-    <p class="garden-place">New York City - East New York</p>
+    <p class="garden-place">492 Glenmore Avenue - East New York</p>
     <h1 id="garden-title">The Temporary<br/>Forest</h1>
     <p class="garden-deck">Vacant land and its changing surfaces</p>
   </div>
   <div class="garden-bottom">
     <div class="garden-footnote">
       <p class="garden-author">Mere Cui - 2026</p>
-      <span class="garden-illustration-label">An opening illustration</span>
+      <span class="garden-illustration-label">Pale outline - tax-lot boundary</span>
       <details class="garden-about">
         <summary>About this scene</summary>
         <div>
-          <p>Illustrative plants follow positive 2022 spectral pixel locations within the boundary of 492 Glenmore Avenue. The scene uses the parcel’s actual shape, with a close, low viewpoint.</p>
-          <p>Plant forms, species, number, height, arrangement and breeze are artistic choices. They are not measured vegetation or a reconstruction of this place. The photographs, maps and measurements follow below.</p>
+          <p>The pale line follows the recorded boundary of 492 Glenmore Avenue. The surrounding buildings use NYC OTI footprints and recorded roof heights, downloaded December 3, 2026. Horizontal and vertical scales match. Missing roof heights remain flat. Point to or tap a building to read its recorded roof height.</p>
+          <p>The ground is the 2022 aerial photograph. These separately dated records are brought together as a study scene, not a reconstruction of a single moment. Street surfaces are visible in the photograph; no street layout is invented.</p>
+          <p>Illustrative plants take their positions from 2022 NDVI pixel centres above 0.20 inside this parcel. Plant species, height, number, materials, light and breeze are artistic choices. The 2022 image is also projected onto the later recorded building envelopes. Wall materials are generic, not surveyed facades. The photographs, maps and measured results follow below.</p>
           <p>Botanical models: Poly Haven, CC0. <a href={url("models/garden/asset-credits.json")}>Asset credits</a> - <a href={url("assignment_04/")+"?parcel=3037250012"}>View the source photograph</a>.</p>
         </div>
       </details>
     </div>
     <div class="garden-actions">
-      <button type="button" class="garden-motion" data-garden-motion aria-pressed="false" hidden>Pause breeze</button>
+      <button type="button" class="garden-view" data-garden-view aria-pressed="false" hidden>See the block</button>
       <a class="garden-enter" href="#archive">Read the atlas</a>
     </div>
   </div>
@@ -49,7 +53,9 @@ const config = {
   .garden-image-fallback{opacity:.23;filter:blur(2px);transform:scale(1.035)}
   .garden-image-fallback img{width:100%;height:100%;object-fit:cover}
   .garden-opening.is-ready .garden-image-fallback{opacity:0}
-  .garden-atmosphere{z-index:1;background:linear-gradient(180deg,rgba(232,237,222,.66) 0%,rgba(228,235,218,.35) 20%,transparent 54%,rgba(28,48,28,.08) 82%,rgba(30,48,28,.25) 100%)}
+  .garden-atmosphere{z-index:1;background:linear-gradient(180deg,rgba(232,237,222,.96) 0%,rgba(228,235,218,.68) 23%,transparent 54%,rgba(28,48,28,.08) 82%,rgba(30,48,28,.25) 100%)}
+  .garden-building-note{position:absolute;z-index:4;max-width:min(16rem,calc(100% - 2rem));background:rgba(238,242,229,.95);color:#304b34;padding:.65rem .85rem;font:400 .94rem/1.35 "Times New Roman",Times,serif;pointer-events:none;box-shadow:0 4px 20px rgba(23,38,23,.1)}
+  .garden-building-note[hidden]{display:none}
   .garden-heading{position:absolute;top:clamp(2.2rem,5.7vh,5rem);left:4%;right:4%;z-index:2;text-align:center;pointer-events:none}
   .garden-place{font-size:1rem;line-height:1.3;margin:0 0 1.1rem!important;color:#445c42}
   .garden-heading h1{font:400 clamp(4.3rem,8.4vw,8.6rem)/.82 "Times New Roman",Times,serif;letter-spacing:-.065em;margin:0!important;color:#203b2a;text-shadow:0 1px 22px rgba(231,237,222,.42)}
@@ -61,17 +67,18 @@ const config = {
   .garden-illustration-label{display:block;margin-bottom:.22rem}
   .garden-about{position:relative}
   .garden-about summary{cursor:pointer;text-decoration:underline;text-underline-offset:.25em;width:max-content;min-height:25px}
-  .garden-about>div{position:absolute;left:0;bottom:2rem;width:min(30rem,calc(100vw - 2.2rem));padding:1.1rem 1.25rem;background:rgba(238,242,229,.97);color:#304b34;text-shadow:none;box-shadow:0 8px 35px rgba(23,38,23,.12);font-size:1rem;line-height:1.4}
+  .garden-about>div{position:absolute;left:0;bottom:2rem;width:min(32rem,calc(100vw - 2.2rem));max-height:calc(100svh - 13rem);overflow:auto;overscroll-behavior:contain;padding:1.1rem 1.25rem;background:rgba(238,242,229,.97);color:#304b34;text-shadow:none;box-shadow:0 8px 35px rgba(23,38,23,.12);font-size:1rem;line-height:1.4}
   .garden-about p{margin:0 0 .7rem!important}
   .garden-about p:last-child{margin-bottom:0!important}
   .garden-about a{color:inherit;text-underline-offset:.2em}
   .garden-actions{display:flex;align-items:center;gap:1.5rem;flex-shrink:0}
-  .garden-motion{font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid rgba(241,244,229,.6);padding:.5rem 0;cursor:pointer;text-shadow:inherit;font-size:.95rem;min-height:44px}
-  .garden-motion[hidden]{display:none}
+  .garden-view{font:inherit;color:inherit;background:rgba(35,54,35,.16);border:1px solid rgba(241,244,229,.55);padding:.65rem .85rem;cursor:pointer;text-shadow:inherit;font-size:1rem;min-height:44px;backdrop-filter:blur(6px)}
+  .garden-view:hover{background:rgba(35,54,35,.36)}
+  .garden-view[hidden]{display:none}
   .garden-enter{display:block;font-size:1.18rem;line-height:1.2;padding:.8rem 1.3rem;color:#263f2c!important;background:rgba(238,241,226,.94);border:1px solid rgba(238,241,226,.7);text-decoration:none;text-shadow:none;min-height:48px;transition:background .2s}
   .garden-enter:hover{background:#f7f6e9}
   .garden-opening :focus-visible{outline:2px solid #b9d1a0;outline-offset:5px}
-  @media(max-width:700px){.garden-opening{--garden-header-height:120px;min-height:36rem}.garden-heading{top:2.8rem;left:5%;right:5%}.garden-heading h1{font-size:clamp(3.6rem,15vw,5.3rem);line-height:.85}.garden-place{font-size:.94rem;margin-bottom:1rem!important}.garden-deck{font-size:1.06rem;margin-top:1.15rem!important}.garden-author{font-size:.95rem}.garden-bottom{left:1.1rem;right:1.1rem;bottom:1.3rem;gap:1rem;align-items:end}.garden-actions{flex-direction:column;align-items:end;gap:.4rem}.garden-enter{font-size:1.05rem;padding:.75rem 1rem}.garden-footnote{font-size:.9rem;max-width:11rem}.garden-motion{font-size:.9rem;min-height:38px}.garden-about>div{font-size:.95rem;bottom:5.6rem;max-height:calc(100svh - 11rem);overflow:auto;overscroll-behavior:contain}}
+  @media(max-width:700px){.garden-opening{--garden-header-height:120px;min-height:36rem}.garden-heading{top:2.8rem;left:5%;right:5%}.garden-heading h1{font-size:clamp(3.6rem,15vw,5.3rem);line-height:.85}.garden-place{font-size:.94rem;margin-bottom:1rem!important}.garden-deck{font-size:1.06rem;margin-top:1.15rem!important}.garden-author{font-size:.95rem}.garden-bottom{left:1.1rem;right:1.1rem;bottom:1.3rem;gap:1rem;align-items:end}.garden-actions{flex-direction:column;align-items:end;gap:.4rem}.garden-enter{font-size:1.05rem;padding:.75rem 1rem}.garden-footnote{font-size:.9rem;max-width:11rem}.garden-view{font-size:.94rem;min-height:40px;padding:.5rem .75rem}.garden-about>div{font-size:.95rem;bottom:6.1rem;max-height:calc(100svh - 12rem)}}
   @media(prefers-reduced-motion:reduce){.garden-world,.garden-enter{transition:none}}
-  @media print{.garden-world,.garden-atmosphere,.garden-motion{display:none!important}.garden-opening{height:30rem;min-height:0}.garden-image-fallback{opacity:.5}.garden-bottom{color:#263f2c;text-shadow:none}.garden-about{display:none}}
+  @media print{.garden-world,.garden-atmosphere,.garden-view{display:none!important}.garden-opening{height:30rem;min-height:0}.garden-image-fallback{opacity:.5}.garden-bottom{color:#263f2c;text-shadow:none}.garden-about{display:none}}
 </style>

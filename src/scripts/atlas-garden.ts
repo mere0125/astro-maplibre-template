@@ -1,5 +1,6 @@
+import { buildUrbanContext, type UrbanScene } from "./garden-urban-context";
 type GardenSignal={positions:number[][];outline:number[][][][];address:string;pixel_share_pct:number};
-type GardenConfig={signals:string;bbl:string;fern:string;fernAlpha:string;grass:string;grassAlpha:string};
+type GardenConfig={signals:string;streetModels:string;image:string;bbl:string;fern:string;fernAlpha:string;grass:string;grassAlpha:string};
 type ThreeGarden=typeof import("three");
 
 async function startGarden(root:HTMLElement){
@@ -7,21 +8,22 @@ async function startGarden(root:HTMLElement){
   root.dataset.gardenInitialized="true";
   const configNode=root.querySelector<HTMLScriptElement>("[data-garden-config]");
   const host=root.querySelector<HTMLElement>("[data-garden-world]");
-  const motion=root.querySelector<HTMLButtonElement>("[data-garden-motion]");
-  if(!configNode||!host||!motion)return;
+  const viewButton=root.querySelector<HTMLButtonElement>("[data-garden-view]");
+  if(!configNode||!host||!viewButton)return;
   const config=JSON.parse(configNode.textContent||"{}") as GardenConfig;
   const media=matchMedia("(prefers-reduced-motion: reduce)");
-  let paused=media.matches,visible=true,destroyed=false,contextLost=false,frame=0,lastFrame=0;
+  let reduced=media.matches,visible=true,destroyed=false,contextLost=false,frame=0,lastFrame=0;
   const header=document.querySelector<HTMLElement>(".atlas-header");
   const measureHeader=()=>root.style.setProperty("--garden-header-height",(header?.getBoundingClientRect().height||55)+"px");
   measureHeader();
   const headerObserver=new ResizeObserver(measureHeader);if(header)headerObserver.observe(header);
   let THREE:ThreeGarden;
   let record:GardenSignal;
+  let urbanRecord:UrbanScene;
   try{
-    const incoming=await Promise.all([import("three"),fetch(config.signals).then(response=>{if(!response.ok)throw new Error("Garden signal unavailable");return response.json();})]);
-    THREE=incoming[0];record=incoming[1].parcels[config.bbl];
-    if(!record?.positions?.length)throw new Error("No garden positions");
+    const incoming=await Promise.all([import("three"),fetch(config.signals).then(response=>{if(!response.ok)throw new Error("Garden signal unavailable");return response.json();}),fetch(config.streetModels).then(response=>{if(!response.ok)throw new Error("Recorded city unavailable");return response.json();})]);
+    THREE=incoming[0];record=incoming[1].parcels[config.bbl];urbanRecord=incoming[2].scenes[config.bbl];
+    if(!record?.positions?.length||!urbanRecord?.buildings?.length||!(urbanRecord.ground_width_ft>0)||!(urbanRecord.ground_depth_ft>0))throw new Error("No recorded scene");
   }catch{return;}
   let renderer:import("three").WebGLRenderer;
   try{renderer=new THREE.WebGLRenderer({alpha:false,antialias:true,powerPreference:"low-power",preserveDrawingBuffer:true});}catch{return;}
@@ -30,12 +32,12 @@ async function startGarden(root:HTMLElement){
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
   host.append(renderer.domElement);
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0xdce5d5);scene.fog=new THREE.FogExp2(0xdce5d5,.033);
-  const camera=new THREE.PerspectiveCamera(48,1,.05,160);
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xdce5d5);scene.fog=new THREE.FogExp2(0xdce5d5,.011);
+  const camera=new THREE.PerspectiveCamera(48,1,.05,240);
   const hemisphere=new THREE.HemisphereLight(0xe8f0dd,0x5b6442,2.45);scene.add(hemisphere);
-  const sun=new THREE.DirectionalLight(0xffefd5,3.25);sun.position.set(-12,22,-13);sun.castShadow=true;
+  const sun=new THREE.DirectionalLight(0xffefd5,3.25);sun.position.set(-28,55,-32);sun.castShadow=true;
   sun.shadow.mapSize.set(innerWidth<700?1024:2048,innerWidth<700?1024:2048);
-  Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19,near:.1,far:65});
+  Object.assign(sun.shadow.camera,{left:-43,right:43,top:43,bottom:-43,near:.1,far:150});
   sun.shadow.bias=-.0003;sun.shadow.normalBias=.035;scene.add(sun);
   const fill=new THREE.DirectionalLight(0xd7e6d0,.75);fill.position.set(10,6,12);scene.add(fill);
   const resources=new Set<{dispose:()=>void}>();
@@ -59,15 +61,35 @@ async function startGarden(root:HTMLElement){
   };
   let seed=687152;
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-  const metre=11.43;
-  const positions=record.positions.map(point=>({x:point[0]*metre,z:-point[1]*metre,n:point[2]}));
+  // All three axes use metres converted from US survey feet, without exaggeration.
+  const footUS=1200/3937;
+  const scaleX=urbanRecord.ground_width_ft*footUS/12;
+  const scaleNorth=urbanRecord.ground_depth_ft*footUS/12;
+  const positions=record.positions.map(point=>({x:point[0]*scaleX,z:-point[1]*scaleNorth,n:point[2]}));
+  const urban=buildUrbanContext(THREE,urbanRecord,{imageUrl:config.image,keep,onReady:()=>{render();wake();}});
+  scene.add(urban.group);
+  root.classList.add("has-urban-context");
   // A neutral level substrate is an illustration surface, not measured terrain.
   const soilCanvas=document.createElement("canvas");soilCanvas.width=soilCanvas.height=512;
   const ctx=soilCanvas.getContext("2d")!;ctx.fillStyle="#6d7350";ctx.fillRect(0,0,512,512);
   for(let i=0;i<19000;i++){const light=random();ctx.fillStyle=light<.35?"rgba(32,43,21,.14)":light<.7?"rgba(160,148,99,.18)":"rgba(194,185,132,.13)";const size=.5+random()*2.5;ctx.fillRect(random()*512,random()*512,size,size);}
   const soilTexture=keep(new THREE.CanvasTexture(soilCanvas));soilTexture.colorSpace=THREE.SRGBColorSpace;soilTexture.wrapS=soilTexture.wrapT=THREE.RepeatWrapping;soilTexture.repeat.set(18,18);
   const soil=keep(new THREE.MeshStandardMaterial({color:0x9ba77d,map:soilTexture,roughness:1,metalness:0}));
-  const earth=new THREE.Mesh(keep(new THREE.PlaneGeometry(180,180)),soil);earth.rotation.x=-Math.PI/2;earth.position.y=-.025;earth.receiveShadow=true;scene.add(earth);
+  // Substrate is restricted to the real parcel; the surrounding street surface
+  // comes from the dated aerial image, rather than a made-up city ground plane.
+  for(const polygon of urbanRecord.parcel_rings){
+    const shape=new THREE.Shape();
+    polygon.forEach((ring,index)=>{
+      const path=index===0?shape:new THREE.Path();
+      ring.forEach((point,i)=>{if(i===0)path.moveTo(point[0]*scaleX,point[1]*scaleNorth);else path.lineTo(point[0]*scaleX,point[1]*scaleNorth);});
+      path.closePath();if(index>0)shape.holes.push(path as import("three").Path);
+    });
+    const geometry=keep(new THREE.ShapeGeometry(shape));
+    const position=geometry.getAttribute("position"),uv=new Float32Array(position.count*2);
+    for(let i=0;i<position.count;i++){uv[i*2]=position.getX(i)/30;uv[i*2+1]=position.getY(i)/30;}
+    geometry.setAttribute("uv",new THREE.BufferAttribute(uv,2));
+    const earth=new THREE.Mesh(geometry,soil);earth.rotation.x=-Math.PI/2;earth.position.y=.002;earth.receiveShadow=true;scene.add(earth);
+  }
   const plantGroup=new THREE.Group();scene.add(plantGroup);
   const bladeGeometry=()=>{
     const vertices:number[]=[],uv:number[]=[],indices:number[]=[];
@@ -107,35 +129,69 @@ async function startGarden(root:HTMLElement){
   const stalkGeometry=keep(new THREE.CylinderGeometry(.004,.008,1.25,4));
   const stalks=new THREE.InstancedMesh(stalkGeometry,stalkMaterial,Math.ceil(positions.length/5));let stalkIndex=0;
   for(let i=0;i<positions.length;i+=5){const point=positions[i];const h=.7+random()*.6;dummy.position.set(point.x,h*.625,point.z);dummy.rotation.set((random()-.5)*.2,random()*6.28,(random()-.5)*.15);dummy.scale.set(1,h,1);dummy.updateMatrix();stalks.setMatrixAt(stalkIndex++,dummy.matrix);}stalks.count=stalkIndex;stalks.instanceMatrix.needsUpdate=true;plantGroup.add(stalks);
+  const buildingNote=root.querySelector<HTMLOutputElement>("[data-garden-building]");
+  const buildingMeshes:import("three").Mesh[]=[];
+  urban.group.traverse(object=>{if(object instanceof THREE.Mesh&&object.userData.recordId)buildingMeshes.push(object);});
+  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+  const hideBuilding=()=>{if(buildingNote)buildingNote.hidden=true;renderer.domElement.style.cursor="grab";};
+  const readBuilding=(event:PointerEvent)=>{
+    if(!buildingNote)return;
+    const rect=renderer.domElement.getBoundingClientRect();
+    pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
+    raycaster.setFromCamera(pointer,camera);
+    const hit=raycaster.intersectObjects(buildingMeshes,false)[0];
+    if(!hit){hideBuilding();return;}
+    const data=hit.object.userData;
+    const value=typeof data.roofHeightFt==="number"&&data.roofHeightFt>0?data.roofHeightFt.toFixed(1)+" ft":"unavailable";
+    const label="Recorded roof height "+value+" - NYC building "+String(data.recordId).split("-")[0];
+    if(buildingNote.textContent!==label)buildingNote.textContent=label;
+    buildingNote.hidden=false;
+    buildingNote.style.left=Math.max(16,Math.min(rect.width-272,event.clientX-rect.left+16))+"px";
+    buildingNote.style.top=Math.max(16,Math.min(rect.height-100,event.clientY-rect.top-72))+"px";
+    renderer.domElement.style.cursor="crosshair";
+  };
   let targetYaw=0,yaw=0,targetPitch=0,pitch=0,down:{x:number;y:number;pointer:number;startYaw:number;startPitch:number}|undefined;
-  const basePosition=new THREE.Vector3(3.6,2.35,14.7);
-  const focus=new THREE.Vector3(-.25,1.35,-4);
+  let blockView=false,viewMix=0,targetViewMix=0;
+  const closePosition=new THREE.Vector3(6.8,4.2,27);
+  const closeFocus=new THREE.Vector3(-.4,2.8,-4);
+  const blockPosition=new THREE.Vector3(32,37,51);
+  const blockFocus=new THREE.Vector3(0,9,-4);
+  const currentPosition=new THREE.Vector3(),currentFocus=new THREE.Vector3();
   const started=performance.now();
   const setCamera=(now:number)=>{
     yaw+=(targetYaw-yaw)*.08;pitch+=(targetPitch-pitch)*.08;
-    const entrance=media.matches?1:Math.min(1,(now-started)/1800),ease=1-Math.pow(1-entrance,3);
-    camera.position.set(basePosition.x+yaw*5,basePosition.y+pitch*2+(1-ease)*.7,basePosition.z+(1-ease)*1.6);
-    camera.lookAt(focus.x+yaw*1.2,focus.y+pitch*.7,focus.z);
+    viewMix=reduced?targetViewMix:viewMix+(targetViewMix-viewMix)*.055;
+    (scene.fog as import("three").FogExp2).density=THREE.MathUtils.lerp(.011,.006,viewMix);
+    const entrance=reduced?1:Math.min(1,(now-started)/2300),ease=1-Math.pow(1-entrance,3);
+    currentPosition.lerpVectors(closePosition,blockPosition,viewMix);
+    currentFocus.lerpVectors(closeFocus,blockFocus,viewMix);
+    const dragScale=1+viewMix*2.5;
+    camera.position.set(currentPosition.x+yaw*6*dragScale,currentPosition.y+pitch*3*dragScale+(1-ease)*1.1,currentPosition.z+(1-ease)*2.4);
+    camera.lookAt(currentFocus.x+yaw*1.5,currentFocus.y+pitch*.9,currentFocus.z);
   };
   const render=(now=performance.now())=>{if(destroyed||contextLost)return;setCamera(now);renderer.render(scene,camera);};
   const resize=()=>{const width=root.clientWidth,height=root.clientHeight;renderer.setSize(width,height,false);camera.aspect=width/height;camera.fov=width<700?56:48;camera.updateProjectionMatrix();render();};
   const sizeObserver=new ResizeObserver(resize);sizeObserver.observe(root);resize();
-  root.classList.add("is-ready");motion.hidden=false;
-  const updateMotion=()=>{motion.setAttribute("aria-pressed",String(paused));motion.textContent=paused?"Resume breeze":"Pause breeze";};
+  root.classList.add("is-ready");root.dataset.gardenCamera="lot";viewButton.hidden=false;
   const animate=(now:number)=>{
     frame=0;if(destroyed||!visible||document.hidden)return;
-    if(now-lastFrame>=1000/(innerWidth<700?24:30)){lastFrame=now;if(!paused)wind.value=now*.001;render(now);}
-    if(!paused||now-started<1900||Math.abs(yaw-targetYaw)>.001||Math.abs(pitch-targetPitch)>.001)frame=requestAnimationFrame(animate);
+    if(now-lastFrame>=1000/(innerWidth<700?24:30)){lastFrame=now;if(!reduced)wind.value=now*.001;render(now);}
+    if(!reduced||now-started<2400||Math.abs(yaw-targetYaw)>.001||Math.abs(pitch-targetPitch)>.001||Math.abs(viewMix-targetViewMix)>.001)frame=requestAnimationFrame(animate);
   };
   const wake=()=>{if(!frame&&visible&&!document.hidden&&!destroyed)frame=requestAnimationFrame(animate);};
-  const onMotion=()=>{paused=!paused;updateMotion();wake();};motion.addEventListener("click",onMotion);updateMotion();wake();
+  const onView=()=>{
+    blockView=!blockView;targetViewMix=blockView?1:0;targetYaw=targetPitch=0;hideBuilding();
+    viewButton.setAttribute("aria-pressed",String(blockView));viewButton.textContent=blockView?"Back to the lot":"See the block";
+    root.dataset.gardenCamera=blockView?"block":"lot";wake();
+  };
+  viewButton.addEventListener("click",onView);wake();
   const visibilityObserver=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake();else{cancelAnimationFrame(frame);frame=0;}},{threshold:.02});visibilityObserver.observe(root);
   const onVisibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else wake();};document.addEventListener("visibilitychange",onVisibility);
-  const onDown=(event:PointerEvent)=>{if(event.button!==0)return;down={x:event.clientX,y:event.clientY,pointer:event.pointerId,startYaw:targetYaw,startPitch:targetPitch};renderer.domElement.setPointerCapture(event.pointerId);};
-  const onMove=(event:PointerEvent)=>{if(!down)return;const dx=event.clientX-down.x,dy=event.clientY-down.y;if(event.pointerType==="touch"&&Math.abs(dy)>Math.abs(dx))return;targetYaw=THREE.MathUtils.clamp(down.startYaw-dx*.002,-.5,.5);targetPitch=THREE.MathUtils.clamp(down.startPitch+dy*.0015,-.3,.3);wake();};
-  const onUp=()=>{if(down&&renderer.domElement.hasPointerCapture(down.pointer))renderer.domElement.releasePointerCapture(down.pointer);down=undefined;};
-  renderer.domElement.addEventListener("pointerdown",onDown);renderer.domElement.addEventListener("pointermove",onMove);renderer.domElement.addEventListener("pointerup",onUp);renderer.domElement.addEventListener("pointercancel",onUp);
-  const onPreference=()=>{paused=media.matches;updateMotion();wake();};media.addEventListener("change",onPreference);
+  const onDown=(event:PointerEvent)=>{if(event.button!==0)return;hideBuilding();down={x:event.clientX,y:event.clientY,pointer:event.pointerId,startYaw:targetYaw,startPitch:targetPitch};renderer.domElement.setPointerCapture(event.pointerId);};
+  const onMove=(event:PointerEvent)=>{if(!down){if(event.pointerType!=="touch")readBuilding(event);return;}hideBuilding();const dx=event.clientX-down.x,dy=event.clientY-down.y;if(event.pointerType==="touch"&&Math.abs(dy)>Math.abs(dx))return;targetYaw=THREE.MathUtils.clamp(down.startYaw-dx*.002,-.5,.5);targetPitch=THREE.MathUtils.clamp(down.startPitch+dy*.0015,-.3,.3);wake();};
+  const onUp=(event:PointerEvent)=>{const tap=down&&Math.hypot(event.clientX-down.x,event.clientY-down.y)<8;if(down&&renderer.domElement.hasPointerCapture(down.pointer))renderer.domElement.releasePointerCapture(down.pointer);down=undefined;if(tap)readBuilding(event);};
+  renderer.domElement.addEventListener("pointerdown",onDown);renderer.domElement.addEventListener("pointermove",onMove);renderer.domElement.addEventListener("pointerup",onUp);renderer.domElement.addEventListener("pointercancel",onUp);renderer.domElement.addEventListener("pointerleave",hideBuilding);
+  const onPreference=()=>{reduced=media.matches;wake();};media.addEventListener("change",onPreference);
   // CC0 scanned plant forms improve leaf detail. Their use is expressly illustrative.
   const loadBotanical=async()=>{
     try{
@@ -168,12 +224,12 @@ async function startGarden(root:HTMLElement){
     }catch{/* The detailed procedural planting and source photograph remain available. */}
   };
   void loadBotanical();
-  const onContextLost=(event:Event)=>{event.preventDefault();contextLost=true;cancelAnimationFrame(frame);frame=0;root.classList.remove("is-ready");motion.hidden=true;};
+  const onContextLost=(event:Event)=>{event.preventDefault();contextLost=true;cancelAnimationFrame(frame);frame=0;root.classList.remove("is-ready");viewButton.hidden=true;hideBuilding();};
   renderer.domElement.addEventListener("webglcontextlost",onContextLost);
   const cleanup=()=>{
     if(destroyed)return;destroyed=true;cancelAnimationFrame(frame);sizeObserver.disconnect();headerObserver.disconnect();visibilityObserver.disconnect();
-    document.removeEventListener("visibilitychange",onVisibility);media.removeEventListener("change",onPreference);motion.removeEventListener("click",onMotion);
-    renderer.domElement.removeEventListener("pointerdown",onDown);renderer.domElement.removeEventListener("pointermove",onMove);renderer.domElement.removeEventListener("pointerup",onUp);renderer.domElement.removeEventListener("pointercancel",onUp);
+    document.removeEventListener("visibilitychange",onVisibility);media.removeEventListener("change",onPreference);viewButton.removeEventListener("click",onView);
+    renderer.domElement.removeEventListener("pointerdown",onDown);renderer.domElement.removeEventListener("pointermove",onMove);renderer.domElement.removeEventListener("pointerup",onUp);renderer.domElement.removeEventListener("pointercancel",onUp);renderer.domElement.removeEventListener("pointerleave",hideBuilding);
     renderer.domElement.removeEventListener("webglcontextlost",onContextLost);resources.forEach(resource=>resource.dispose());renderer.dispose();renderer.domElement.remove();
   };
   window.addEventListener("pagehide",event=>{if(!event.persisted)cleanup();});document.addEventListener("astro:before-swap",cleanup,{once:true});

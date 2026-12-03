@@ -86,3 +86,20 @@ Rico Cilliers created the models; Rob Tuytel supplied fern scanning.
 Original source URLs, hashes and license are retained in the asset
 credits. No Poly Haven preview renders are republished. Codex assisted
 with the opening's implementation, composition and procedural details.
+
+Urban botanical opening update - 3 December 2026
+The opening now uses the retained real NYC OTI building footprints and
+recorded roof heights around 492 Glenmore Avenue, with horizontal and
+vertical dimensions converted from US survey feet to metres at the same
+scale. The exact tax-lot ring is displayed as a ground graphic. The 2022
+aerial image provides the ground and is projected onto the later building
+envelopes; these separately dated records are not a single-date
+reconstruction. Wall colours and masonry texture are generic artistic
+materials, not surveyed facades. No windows, doors, fences or roof devices
+are invented. Plant locations use independent width/depth conversions
+from the same photographic frame. Plant form, species, height, abundance,
+light and breeze remain illustrative. No research metric or original
+research dataset was modified. The Pause breeze UI was removed at Mere's
+request. See the block changes only the camera, not the data.
+The new city-context rendering code and integration were developed with
+Codex assistance. All original data and botanical asset credits apply.
