@@ -1,0 +1,53 @@
+{
+  "source_collection": "New York City Department of Finance 1980s Tax Photographs",
+  "collection_period": "1982–1988",
+  "credit": "Courtesy of the Municipal Archives, City of New York. Access via 80s.NYC.",
+  "use": "Historical photographic fragments for a dated diptych. Original orientation and RGB values. Outside alpha was hand masked at the roofline and visible surroundings, with a narrow edge transition and transparent margins. 502 retains the tree obscuring the building. Edges are editorial crops, not surveyed outlines. No fabricated, recolored, restored, enlarged or inpainted details.",
+  "coordinates": "Original pixel positions, upper-left corner origin; left, top, right, bottom. Right and bottom excluded.",
+  "images": [
+    {
+      "item": "488 Glenmore Avenue",
+      "bbl": "3037250011",
+      "source": "https://80snyc.bdon.org/photos/3/03725/0011.jpg",
+      "file": "glenmore-488-tax-photo.webp",
+      "crop": [
+        303,
+        30,
+        590,
+        342
+      ],
+      "dimensions": [
+        287,
+        312
+      ],
+      "subject": "Street-facing gable, upstairs windows, grouped first-floor windows and striped entry canopy. The dark appendage to the left was excluded because its attachment was unclear.",
+      "alpha": "Editorial outline of the visible street-facing house and its occluding foreground. Parts outside the fragment are transparent.",
+      "original_pixels": [
+        610,
+        480
+      ]
+    },
+    {
+      "item": "502 Glenmore Avenue",
+      "bbl": "3037250014",
+      "source": "https://80snyc.bdon.org/photos/3/03725/0014.jpg",
+      "file": "glenmore-502-tax-photo.webp",
+      "crop": [
+        172,
+        83,
+        485,
+        306
+      ],
+      "dimensions": [
+        313,
+        223
+      ],
+      "subject": "Earlier gabled building with a tree in front obscuring most of the facade. The tree is retained in this crop. The 2026 PLUTO record gives 2013 as the construction year for the later building on this lot.",
+      "alpha": "Editorial outline of the visible street-facing house and its occluding foreground. Parts outside the fragment are transparent.",
+      "original_pixels": [
+        610,
+        480
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "collection": "1980s Department of Finance tax assessment photographs, REC-0041",
+  "creator": "New York City Department of Finance",
+  "custodian": "Municipal Archives, City of New York",
+  "collectionPeriod": "1982–1988, including late reshoots. The individual exposure dates are unknown.",
+  "collectionHistory": "https://www.archives.nyc/blog/2019/5/3/the-1980s-tax-photographs",
+  "rightsHolder": "City of New York",
+  "rightsBasis": "Municipal Archives policy exempts noncommercial uses from licensing and requires credit for all published use. This use is for a noncommercial academic atlas. No Creative Commons license is asserted for these photographs.",
+  "rightsUrl": "https://www.nyc.gov/site/records/historical-records/terms-and-conditions.page",
+  "accessProvider": "80s.NYC",
+  "accessDocumentation": "https://github.com/bdon/80s.nyc",
+  "later502BuildingYearSource": "https://www.nyc.gov/assets/finance/downloads/pdf/rolling_sales/annualized-sales/2015/2015_brooklyn.pdf",
+  "photos": [
+    {
+      "address": "488 Glenmore Avenue, Brooklyn",
+      "boroughNumber": 3,
+      "block": 3725,
+      "lot": 11,
+      "file": "488-glenmore-tax-photo.jpg",
+      "width": 610,
+      "height": 480,
+      "modifications": "Full available digital frame with original address slate, byte-for-byte copy of the accessed JPEG.",
+      "sha256": "82106a2d6d38bb4668162386c214fc3efe6a3b9bfe314b8ecdee0e84cbc6e6ce",
+      "sourceImage": "https://80snyc.bdon.org/photos/3/03725/0011.jpg",
+      "sourceViewer": "https://80s.nyc/#show/40.673541/-73.892155",
+      "credit": "488 Glenmore Avenue, Department of Finance 1980s Tax Photographs, Courtesy of the Municipal Archives, City of New York.",
+      "description": "Street-facing gable, paired upper windows, grouped lower windows and entry canopy at the right. The small gabled house occupies the right half of this frame."
+    },
+    {
+      "address": "502 Glenmore Avenue, Brooklyn",
+      "boroughNumber": 3,
+      "block": 3725,
+      "lot": 14,
+      "file": "502-glenmore-tax-photo.jpg",
+      "width": 610,
+      "height": 480,
+      "modifications": "Full available digital frame with original address slate, byte-for-byte copy of the accessed JPEG.",
+      "sha256": "40cfff445389586fd14cc07b35f250c089e3f7e19a30d470b4b233c5fc40bf48",
+      "sourceImage": "https://80snyc.bdon.org/photos/3/03725/0014.jpg",
+      "sourceViewer": "https://80s.nyc/#show/40.673580/-73.891881",
+      "credit": "502 Glenmore Avenue, Department of Finance 1980s Tax Photographs, Courtesy of the Municipal Archives, City of New York.",
+      "description": "The historical building has a street-facing gable partly obscured by a tree. NYC Department of Finance identifies the later building at this address as built in 2013."
+    }
+  ],
+  "contemporaryAssessorRecords": {
+    "source": "NYC Department of Finance, Property Information Portal, daily descriptive records",
+    "portal": "https://propertyinformationportal.nyc.gov/",
+    "query": "https://services6.arcgis.com/yG5s3afENB5iO9fj/ArcGIS/rest/services/DTM_ETL_DAILY_view/FeatureServer/18/query?f=pjson&returnGeometry=false&where=PARID+IN+%28%273037250011%27%2C%273037250014%27%29&outFields=PARID%2CHOUSENUM%2CSTREET_NAME%2CYRBUILT%2CBLD_STORY%2CEXTERIOR_WALL%2CSTYLE%2CCONSTRUCTION_TYPE",
+    "accessed": "2026-12-03",
+    "records": [
+      {
+        "bbl": "3037250011",
+        "address": "488 Glenmore Avenue",
+        "yearBuilt": 1910,
+        "stories": 2,
+        "style": "Old Style",
+        "constructionType": "Frame",
+        "exteriorWall": "Composition"
+      },
+      {
+        "bbl": "3037250014",
+        "address": "502 Glenmore Avenue",
+        "yearBuilt": 2013,
+        "stories": 3,
+        "style": "Row",
+        "constructionType": "Frame",
+        "exteriorWall": "Stucco"
+      }
+    ],
+    "interpretation": "The assessor reports building-level material categories. Its fields do not record individual window locations, paint colors or a surveyed elevation."
+  }
+}

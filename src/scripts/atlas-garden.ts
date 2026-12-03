@@ -3,10 +3,16 @@ import { buildUrbanContext, type UrbanScene, type StreetSurfaces } from "./garde
 type GardenSignal={positions:number[][];outline:number[][][][];address:string;pixel_share_pct:number};
 type GardenConfig={signals:string;streetModels:string;image:string;bbl:string;fern:string;fernAlpha:string;grass:string;grassAlpha:string};
 type ThreeGarden=typeof import("three");
+type ArchiveCredit={
+  contemporaryAssessorRecords:{records:{bbl:string;yearBuilt:number;exteriorWall:string}[]};
+  photos:{boroughNumber:number;block:number;lot:number;file:string;address:string}[];
+};
 
 async function startGarden(root:HTMLElement){
   if(root.dataset.gardenInitialized)return;
   root.dataset.gardenInitialized="true";
+  root.dataset.gardenCamera="frontispiece";
+  root.dataset.gardenRenderer="fallback";
   const configNode=root.querySelector<HTMLScriptElement>("[data-garden-config]");
   const host=root.querySelector<HTMLElement>("[data-garden-world]");
   const viewButton=root.querySelector<HTMLButtonElement>("[data-garden-view]");
@@ -23,29 +29,36 @@ async function startGarden(root:HTMLElement){
   let urbanRecord:UrbanScene;
   let streets:StreetSurfaces|null=null,surveys:SurveyedBuildings|null=null;
   let streetOpen=false;
+  const archiveUrl=new URL("../../images/final-atlas/glenmore-archive/credits.json",new URL(config.signals,document.baseURI));
+  let archive:ArchiveCredit|null=null;
   try{
     const dataUrl=new URL(config.signals,document.baseURI);
     const localDetail=(filename:string)=>fetch(new URL(filename,dataUrl)).then(response=>response.ok?response.json():null).catch(()=>null);
-    const [three,signals,models,surfaces,surveyed]=await Promise.all([
+    const [three,signals,models,surfaces,surveyed,archiveCredit]=await Promise.all([
       import("three"),
       fetch(config.signals).then(response=>{if(!response.ok)throw new Error("Garden signal unavailable");return response.json();}),
       fetch(config.streetModels).then(response=>{if(!response.ok)throw new Error("Recorded city unavailable");return response.json();}),
       localDetail("glenmore-sidewalks.json"),
       localDetail("glenmore-surveyed-buildings.json"),
+      fetch(archiveUrl).then(response=>response.ok?response.json():null).catch(()=>null),
     ]);
+    if(Array.isArray(archiveCredit?.photos)&&Array.isArray(archiveCredit?.contemporaryAssessorRecords?.records))archive=archiveCredit;
     THREE=three;record=signals.parcels[config.bbl];urbanRecord=models.scenes[config.bbl];
     if(surfaces?.bbl===config.bbl&&Array.isArray(surfaces.sidewalks)&&Array.isArray(surfaces.pavement_edges))streets=surfaces;
     if(surveyed?.bbl===config.bbl&&surveyed?.buildings)surveys=surveyed;
     if(!record?.positions?.length||!urbanRecord?.buildings?.length||!(urbanRecord.ground_width_ft>0)||!(urbanRecord.ground_depth_ft>0))throw new Error("No recorded scene");
   }catch{return;}
   let renderer:import("three").WebGLRenderer;
-  try{renderer=new THREE.WebGLRenderer({alpha:false,antialias:true,powerPreference:"low-power",preserveDrawingBuffer:true});}catch{return;}
+  try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power",preserveDrawingBuffer:true});}catch{return;}
+  renderer.setClearColor(0x000000,0);
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<700?1.2:1.5));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
   host.append(renderer.domElement);
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0xdce5d5);scene.fog=new THREE.FogExp2(0xdce5d5,.011);
+  const scene=new THREE.Scene();
+  const sky=new THREE.Color(0xdce5d5);
+  scene.fog=new THREE.FogExp2(sky,.011);
   const camera=new THREE.PerspectiveCamera(48,1,.05,240);
   const hemisphere=new THREE.HemisphereLight(0xe8f0dd,0x5b6442,2.45);scene.add(hemisphere);
   const sun=new THREE.DirectionalLight(0xffefd5,3.25);sun.position.set(-28,55,-32);sun.castShadow=true;
@@ -80,7 +93,12 @@ async function startGarden(root:HTMLElement){
   const scaleNorth=urbanRecord.ground_depth_ft*footUS/12;
   const positions=record.positions.map(point=>({x:point[0]*scaleX,z:-point[1]*scaleNorth,n:point[2]}));
   const urban=buildUrbanContext(THREE,urbanRecord,{imageUrl:config.image,streets,surveys,keep,onReady:()=>{render();wake();}});
-  scene.add(urban.group);
+  // Only plant silhouettes belong on the photographic frontispiece. The research
+  // model is a separate view, with its own substrate, context and parcel line.
+  const blockContext=new THREE.Group();
+  blockContext.add(urban.group);
+  blockContext.visible=false;
+  scene.add(blockContext);
   root.classList.add("has-urban-context");
   // A neutral level substrate is an illustration surface, not measured terrain.
   const soilCanvas=document.createElement("canvas");soilCanvas.width=soilCanvas.height=512;
@@ -101,7 +119,7 @@ async function startGarden(root:HTMLElement){
     const position=geometry.getAttribute("position"),uv=new Float32Array(position.count*2);
     for(let i=0;i<position.count;i++){uv[i*2]=position.getX(i)/30;uv[i*2+1]=position.getY(i)/30;}
     geometry.setAttribute("uv",new THREE.BufferAttribute(uv,2));
-    const earth=new THREE.Mesh(geometry,soil);earth.rotation.x=-Math.PI/2;earth.position.y=.002;earth.receiveShadow=true;scene.add(earth);
+    const earth=new THREE.Mesh(geometry,soil);earth.rotation.x=-Math.PI/2;earth.position.y=.002;earth.receiveShadow=true;blockContext.add(earth);
   }
   const plantGroup=new THREE.Group();scene.add(plantGroup);
   const bladeGeometry=()=>{
@@ -146,9 +164,10 @@ async function startGarden(root:HTMLElement){
   const buildingMeshes:import("three").Mesh[]=[];
   urban.group.traverse(object=>{if(object instanceof THREE.Mesh&&object.userData.recordId)buildingMeshes.push(object);});
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-  const hideBuilding=()=>{if(buildingNote)buildingNote.hidden=true;renderer.domElement.style.cursor="grab";};
+  let blockView=false;
+  const hideBuilding=()=>{if(buildingNote)buildingNote.hidden=true;renderer.domElement.style.cursor=blockView?"grab":"default";};
   const readBuilding=(event:PointerEvent)=>{
-    if(!buildingNote)return;
+    if(!blockView||!buildingNote)return;
     const rect=renderer.domElement.getBoundingClientRect();
     pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
     raycaster.setFromCamera(pointer,camera);
@@ -160,17 +179,47 @@ async function startGarden(root:HTMLElement){
       ? data.frontage.address+" - "+data.frontage.floors+" floors (MapPLUTO 26v2)"
       : "NYC building "+String(data.recordId).split("-")[0];
     const label=name+" - roof height "+value+" (2026 OTI record)"+(data.surveyed?" - form from 2014 survey":"");
-    if(buildingNote.textContent!==label)buildingNote.textContent=label;
+    if(buildingNote.dataset.feature!==data.recordId){
+      buildingNote.dataset.feature=data.recordId;
+      const details=document.createElement("span");
+      details.className="garden-inspection-text";
+      details.textContent=label;
+      buildingNote.replaceChildren(details);
+      const bbl=data.frontage?.bbl;
+      const assessor=archive?.contemporaryAssessorRecords.records.find(row=>row.bbl===bbl);
+      if(assessor){
+        details.append(document.createElement("br"),"NYC DOF - built "+assessor.yearBuilt+", exterior wall: "+assessor.exteriorWall+".");
+        const photo=archive?.photos.find(row=>String(row.boroughNumber)+String(row.block).padStart(5,"0")+String(row.lot).padStart(4,"0")===bbl);
+        if(photo){
+          const plate=document.createElement("span");
+          plate.className="garden-inspection-plate";
+          const thumbnail=document.createElement("img");
+          thumbnail.width=96;thumbnail.height=76;
+          thumbnail.alt="Tax photograph of "+photo.address;
+          thumbnail.src=new URL(photo.file,archiveUrl).href;
+          const caption=assessor.yearBuilt>1988
+            ?"1982–1988 tax photograph, before the "+assessor.yearBuilt+" building."
+            :"1982–1988 tax photograph.";
+          plate.append(thumbnail,caption);
+          buildingNote.append(plate);
+        }
+      }
+    }
     buildingNote.hidden=false;
-    buildingNote.style.left=Math.max(16,Math.min(rect.width-272,event.clientX-rect.left+16))+"px";
-    buildingNote.style.top=Math.max(16,Math.min(rect.height-100,event.clientY-rect.top-72))+"px";
+    const rootRect=root.getBoundingClientRect();
+    const x=Math.max(8,Math.min(innerWidth-buildingNote.offsetWidth-8,event.clientX+12));
+    const insetTop=Math.max(0,rootRect.top)+8;
+    const y=event.clientY-buildingNote.offsetHeight-14;
+    const below=Math.min(event.clientY+14,Math.min(innerHeight,rootRect.bottom)-buildingNote.offsetHeight-8);
+    buildingNote.style.left=(x-rootRect.left)+"px";
+    buildingNote.style.top=(Math.max(insetTop,y<insetTop?below:y)-rootRect.top)+"px";
     renderer.domElement.style.cursor="crosshair";
   };
   let targetYaw=0,yaw=0,targetPitch=0,pitch=0,down:{x:number;y:number;pointer:number;startYaw:number;startPitch:number}|undefined;
-  let blockView=false,viewMix=0,targetViewMix=0;
+  let viewMix=0,targetViewMix=0,moveFrom=0,movedAt=0;
   // The close camera sits inside the actual lot near its Glenmore frontage.
-  const closePosition=new THREE.Vector3(-2.4,1.7,-12.8);
-  const closeFocus=new THREE.Vector3(.15,1.25,1.5);
+  const closePosition=new THREE.Vector3(-2.4,1.32,-12.8);
+  const closeFocus=new THREE.Vector3(.15,1.92,1.5);
   // On the parcel's frontage normal the two mapped pavement edges intersect
   // at (-3.46,-17.96) and (-5.31,-27.53) in (x,z) metres. This is a virtual
   // elevated camera above their midpoint, looking south-southeast into the lot.
@@ -180,7 +229,8 @@ async function startGarden(root:HTMLElement){
   const started=performance.now();
   const setCamera=(now:number)=>{
     yaw+=(targetYaw-yaw)*.08;pitch+=(targetPitch-pitch)*.08;
-    viewMix=reduced?targetViewMix:viewMix+(targetViewMix-viewMix)*.055;
+    const travel=reduced?1:Math.min(1,Math.max(0,(now-movedAt)/780));
+    viewMix=THREE.MathUtils.lerp(moveFrom,targetViewMix,1-Math.pow(1-travel,3));
     (scene.fog as import("three").FogExp2).density=THREE.MathUtils.lerp(.011,.006,viewMix);
     const entrance=reduced?1:Math.min(1,(now-started)/2300),ease=1-Math.pow(1-entrance,3);
     currentPosition.lerpVectors(closePosition,blockPosition,viewMix);
@@ -190,9 +240,17 @@ async function startGarden(root:HTMLElement){
     camera.lookAt(currentFocus.x+yaw*1.5,currentFocus.y+pitch*.9,currentFocus.z);
   };
   const render=(now=performance.now())=>{if(destroyed||contextLost||streetOpen)return;setCamera(now);renderer.render(scene,camera);};
-  const resize=()=>{const width=root.clientWidth,height=root.clientHeight;renderer.setSize(width,height,false);camera.aspect=width/height;camera.fov=width<700?56:48;camera.updateProjectionMatrix();render();};
-  const sizeObserver=new ResizeObserver(resize);sizeObserver.observe(root);resize();
-  root.classList.add("is-ready");root.dataset.gardenCamera="lot";viewButton.hidden=false;
+  const resize=()=>{
+    const width=host.clientWidth,height=host.clientHeight;
+    if(!width||!height)return;
+    renderer.setSize(width,height,false);
+    camera.aspect=width/height;
+    camera.fov=innerWidth<700?56:48;
+    camera.updateProjectionMatrix();
+    render();
+  };
+  const sizeObserver=new ResizeObserver(resize);sizeObserver.observe(host);resize();
+  root.classList.add("is-ready");root.dataset.gardenRenderer="ready";viewButton.hidden=false;hideBuilding();
   const animate=(now:number)=>{
     frame=0;if(destroyed||!visible||document.hidden||streetOpen)return;
     if(now-lastFrame>=1000/(innerWidth<700?24:30)){lastFrame=now;if(!reduced)wind.value=now*.001;render(now);}
@@ -206,15 +264,28 @@ async function startGarden(root:HTMLElement){
     else if(visible&&!document.hidden){render();wake();}
   };
   document.addEventListener("atlas:street-view",onStreetView);
-  const onView=()=>{
-    blockView=!blockView;targetViewMix=blockView?1:0;targetYaw=targetPitch=0;hideBuilding();
-    viewButton.setAttribute("aria-pressed",String(blockView));viewButton.textContent=blockView?"Back to the lot":"See the block";
-    root.dataset.gardenCamera=blockView?"block":"lot";wake();
+  const showView=(useBlock:boolean)=>{
+    blockView=useBlock;
+    blockContext.visible=blockView;
+    scene.background=blockView?sky:null;
+    targetYaw=targetPitch=yaw=pitch=0;
+    targetViewMix=blockView?1:0;
+    // Reveal the city from above. Returning to the opening never sweeps through
+    // an opaque building, even briefly, or moves the documentary photographs.
+    moveFrom=blockView?.78:0;
+    movedAt=performance.now();
+    hideBuilding();
+    viewButton.setAttribute("aria-pressed",String(blockView));
+    viewButton.textContent=blockView?"Back to the opening":"See the block";
+    root.dataset.gardenCamera=blockView?"block":"frontispiece";
+    resize();
+    wake();
   };
+  const onView=()=>showView(!blockView);
   viewButton.addEventListener("click",onView);wake();
   const visibilityObserver=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake();else{cancelAnimationFrame(frame);frame=0;}},{threshold:.02});visibilityObserver.observe(root);
   const onVisibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else wake();};document.addEventListener("visibilitychange",onVisibility);
-  const onDown=(event:PointerEvent)=>{if(event.button!==0)return;hideBuilding();down={x:event.clientX,y:event.clientY,pointer:event.pointerId,startYaw:targetYaw,startPitch:targetPitch};renderer.domElement.setPointerCapture(event.pointerId);};
+  const onDown=(event:PointerEvent)=>{if(!blockView||event.button!==0)return;hideBuilding();down={x:event.clientX,y:event.clientY,pointer:event.pointerId,startYaw:targetYaw,startPitch:targetPitch};renderer.domElement.setPointerCapture(event.pointerId);};
   const onMove=(event:PointerEvent)=>{if(!down){if(event.pointerType!=="touch")readBuilding(event);return;}hideBuilding();const dx=event.clientX-down.x,dy=event.clientY-down.y;if(event.pointerType==="touch"&&Math.abs(dy)>Math.abs(dx))return;targetYaw=THREE.MathUtils.clamp(down.startYaw-dx*.002,-.5,.5);targetPitch=THREE.MathUtils.clamp(down.startPitch+dy*.0015,-.3,.3);wake();};
   const onUp=(event:PointerEvent)=>{const tap=down&&Math.hypot(event.clientX-down.x,event.clientY-down.y)<8;if(down&&renderer.domElement.hasPointerCapture(down.pointer))renderer.domElement.releasePointerCapture(down.pointer);down=undefined;if(tap)readBuilding(event);};
   renderer.domElement.addEventListener("pointerdown",onDown);renderer.domElement.addEventListener("pointermove",onMove);renderer.domElement.addEventListener("pointerup",onUp);renderer.domElement.addEventListener("pointercancel",onUp);renderer.domElement.addEventListener("pointerleave",hideBuilding);
@@ -251,13 +322,23 @@ async function startGarden(root:HTMLElement){
     }catch{/* The detailed procedural planting and source photograph remain available. */}
   };
   void loadBotanical();
-  const onContextLost=(event:Event)=>{event.preventDefault();contextLost=true;cancelAnimationFrame(frame);frame=0;root.classList.remove("is-ready");viewButton.hidden=true;hideBuilding();};
+  const onContextLost=(event:Event)=>{
+    event.preventDefault();contextLost=true;cancelAnimationFrame(frame);frame=0;
+    root.dataset.gardenCamera="frontispiece";root.dataset.gardenRenderer="fallback";
+    root.classList.remove("is-ready");viewButton.hidden=true;hideBuilding();
+  };
+  const onContextRestored=()=>{
+    if(destroyed)return;
+    contextLost=false;root.dataset.gardenRenderer="ready";
+    root.classList.add("is-ready");viewButton.hidden=false;showView(false);
+  };
   renderer.domElement.addEventListener("webglcontextlost",onContextLost);
+  renderer.domElement.addEventListener("webglcontextrestored",onContextRestored);
   const cleanup=()=>{
     if(destroyed)return;destroyed=true;cancelAnimationFrame(frame);sizeObserver.disconnect();headerObserver.disconnect();visibilityObserver.disconnect();
     document.removeEventListener("atlas:street-view",onStreetView);document.removeEventListener("visibilitychange",onVisibility);media.removeEventListener("change",onPreference);viewButton.removeEventListener("click",onView);
     renderer.domElement.removeEventListener("pointerdown",onDown);renderer.domElement.removeEventListener("pointermove",onMove);renderer.domElement.removeEventListener("pointerup",onUp);renderer.domElement.removeEventListener("pointercancel",onUp);renderer.domElement.removeEventListener("pointerleave",hideBuilding);
-    renderer.domElement.removeEventListener("webglcontextlost",onContextLost);resources.forEach(resource=>resource.dispose());renderer.dispose();renderer.domElement.remove();
+    renderer.domElement.removeEventListener("webglcontextlost",onContextLost);renderer.domElement.removeEventListener("webglcontextrestored",onContextRestored);resources.forEach(resource=>resource.dispose());renderer.dispose();renderer.domElement.remove();
   };
   window.addEventListener("pagehide",event=>{if(!event.persisted)cleanup();});document.addEventListener("astro:before-swap",cleanup,{once:true});
 }

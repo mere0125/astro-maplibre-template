@@ -122,3 +122,15 @@ CityGML surfaces in the opening. Three multi-level roofs qualified.
 The other volumes use the later footprint and height. The source imagery,
 scene geometry, botanical interpretation and vegetation analysis are dated
 separately. Codex assisted in sourcing, coding and checking this update.
+
+Archival street frontispiece
+The frontispiece places the archived street-facing house at 502 on the east
+and 488 on the west as seen looking south from Glenmore Avenue. These are
+separate Department of Finance 1980s Tax Photographs, Courtesy of the
+Municipal Archives, City of New York. The original address slates, source
+links and use terms are included in images/final-atlas/glenmore-archive.
+Manual alpha masks isolate surviving photographic pixels. Each fragment
+keeps its own perspective and original level of detail. 502 depicts the
+older house. The botanical drawing uses the separate 2022 vegetation
+signal. The measured envelope model remains in See the block. Codex
+assisted with image sourcing, cutouts, implementation and verification.
