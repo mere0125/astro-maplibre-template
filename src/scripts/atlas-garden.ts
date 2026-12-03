@@ -174,7 +174,7 @@ async function startGarden(root:HTMLElement){
   // On the parcel's frontage normal the two mapped pavement edges intersect
   // at (-3.46,-17.96) and (-5.31,-27.53) in (x,z) metres. This is a virtual
   // elevated camera above their midpoint, looking south-southeast into the lot.
-  const blockPosition=new THREE.Vector3(-4.38,15,-22.74);
+  const blockPosition=new THREE.Vector3(-4.38,43,-22.74);
   const blockFocus=new THREE.Vector3(0,2.1,0);
   const currentPosition=new THREE.Vector3(),currentFocus=new THREE.Vector3();
   const started=performance.now();
