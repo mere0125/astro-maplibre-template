@@ -1,4 +1,5 @@
-import { buildUrbanContext, type UrbanScene } from "./garden-urban-context";
+import type { SurveyedBuildings } from "./garden-surveyed-buildings";
+import { buildUrbanContext, type UrbanScene, type StreetSurfaces } from "./garden-urban-context";
 type GardenSignal={positions:number[][];outline:number[][][][];address:string;pixel_share_pct:number};
 type GardenConfig={signals:string;streetModels:string;image:string;bbl:string;fern:string;fernAlpha:string;grass:string;grassAlpha:string};
 type ThreeGarden=typeof import("three");
@@ -20,9 +21,21 @@ async function startGarden(root:HTMLElement){
   let THREE:ThreeGarden;
   let record:GardenSignal;
   let urbanRecord:UrbanScene;
+  let streets:StreetSurfaces|null=null,surveys:SurveyedBuildings|null=null;
+  let streetOpen=false;
   try{
-    const incoming=await Promise.all([import("three"),fetch(config.signals).then(response=>{if(!response.ok)throw new Error("Garden signal unavailable");return response.json();}),fetch(config.streetModels).then(response=>{if(!response.ok)throw new Error("Recorded city unavailable");return response.json();})]);
-    THREE=incoming[0];record=incoming[1].parcels[config.bbl];urbanRecord=incoming[2].scenes[config.bbl];
+    const dataUrl=new URL(config.signals,document.baseURI);
+    const localDetail=(filename:string)=>fetch(new URL(filename,dataUrl)).then(response=>response.ok?response.json():null).catch(()=>null);
+    const [three,signals,models,surfaces,surveyed]=await Promise.all([
+      import("three"),
+      fetch(config.signals).then(response=>{if(!response.ok)throw new Error("Garden signal unavailable");return response.json();}),
+      fetch(config.streetModels).then(response=>{if(!response.ok)throw new Error("Recorded city unavailable");return response.json();}),
+      localDetail("glenmore-sidewalks.json"),
+      localDetail("glenmore-surveyed-buildings.json"),
+    ]);
+    THREE=three;record=signals.parcels[config.bbl];urbanRecord=models.scenes[config.bbl];
+    if(surfaces?.bbl===config.bbl&&Array.isArray(surfaces.sidewalks)&&Array.isArray(surfaces.pavement_edges))streets=surfaces;
+    if(surveyed?.bbl===config.bbl&&surveyed?.buildings)surveys=surveyed;
     if(!record?.positions?.length||!urbanRecord?.buildings?.length||!(urbanRecord.ground_width_ft>0)||!(urbanRecord.ground_depth_ft>0))throw new Error("No recorded scene");
   }catch{return;}
   let renderer:import("three").WebGLRenderer;
@@ -66,7 +79,7 @@ async function startGarden(root:HTMLElement){
   const scaleX=urbanRecord.ground_width_ft*footUS/12;
   const scaleNorth=urbanRecord.ground_depth_ft*footUS/12;
   const positions=record.positions.map(point=>({x:point[0]*scaleX,z:-point[1]*scaleNorth,n:point[2]}));
-  const urban=buildUrbanContext(THREE,urbanRecord,{imageUrl:config.image,keep,onReady:()=>{render();wake();}});
+  const urban=buildUrbanContext(THREE,urbanRecord,{imageUrl:config.image,streets,surveys,keep,onReady:()=>{render();wake();}});
   scene.add(urban.group);
   root.classList.add("has-urban-context");
   // A neutral level substrate is an illustration surface, not measured terrain.
@@ -143,7 +156,10 @@ async function startGarden(root:HTMLElement){
     if(!hit){hideBuilding();return;}
     const data=hit.object.userData;
     const value=typeof data.roofHeightFt==="number"&&data.roofHeightFt>0?data.roofHeightFt.toFixed(1)+" ft":"unavailable";
-    const label="Recorded roof height "+value+" - NYC building "+String(data.recordId).split("-")[0];
+    const name=data.frontage
+      ? data.frontage.address+" - "+data.frontage.floors+" floors (MapPLUTO 26v2)"
+      : "NYC building "+String(data.recordId).split("-")[0];
+    const label=name+" - roof height "+value+" (2026 OTI record)"+(data.surveyed?" - form from 2014 survey":"");
     if(buildingNote.textContent!==label)buildingNote.textContent=label;
     buildingNote.hidden=false;
     buildingNote.style.left=Math.max(16,Math.min(rect.width-272,event.clientX-rect.left+16))+"px";
@@ -152,10 +168,14 @@ async function startGarden(root:HTMLElement){
   };
   let targetYaw=0,yaw=0,targetPitch=0,pitch=0,down:{x:number;y:number;pointer:number;startYaw:number;startPitch:number}|undefined;
   let blockView=false,viewMix=0,targetViewMix=0;
-  const closePosition=new THREE.Vector3(6.8,4.2,27);
-  const closeFocus=new THREE.Vector3(-.4,2.8,-4);
-  const blockPosition=new THREE.Vector3(32,37,51);
-  const blockFocus=new THREE.Vector3(0,9,-4);
+  // The close camera sits inside the actual lot near its Glenmore frontage.
+  const closePosition=new THREE.Vector3(-2.4,1.7,-12.8);
+  const closeFocus=new THREE.Vector3(.15,1.25,1.5);
+  // On the parcel's frontage normal the two mapped pavement edges intersect
+  // at (-3.46,-17.96) and (-5.31,-27.53) in (x,z) metres. This is a virtual
+  // elevated camera above their midpoint, looking south-southeast into the lot.
+  const blockPosition=new THREE.Vector3(-4.38,15,-22.74);
+  const blockFocus=new THREE.Vector3(0,2.1,0);
   const currentPosition=new THREE.Vector3(),currentFocus=new THREE.Vector3();
   const started=performance.now();
   const setCamera=(now:number)=>{
@@ -169,16 +189,23 @@ async function startGarden(root:HTMLElement){
     camera.position.set(currentPosition.x+yaw*6*dragScale,currentPosition.y+pitch*3*dragScale+(1-ease)*1.1,currentPosition.z+(1-ease)*2.4);
     camera.lookAt(currentFocus.x+yaw*1.5,currentFocus.y+pitch*.9,currentFocus.z);
   };
-  const render=(now=performance.now())=>{if(destroyed||contextLost)return;setCamera(now);renderer.render(scene,camera);};
+  const render=(now=performance.now())=>{if(destroyed||contextLost||streetOpen)return;setCamera(now);renderer.render(scene,camera);};
   const resize=()=>{const width=root.clientWidth,height=root.clientHeight;renderer.setSize(width,height,false);camera.aspect=width/height;camera.fov=width<700?56:48;camera.updateProjectionMatrix();render();};
   const sizeObserver=new ResizeObserver(resize);sizeObserver.observe(root);resize();
   root.classList.add("is-ready");root.dataset.gardenCamera="lot";viewButton.hidden=false;
   const animate=(now:number)=>{
-    frame=0;if(destroyed||!visible||document.hidden)return;
+    frame=0;if(destroyed||!visible||document.hidden||streetOpen)return;
     if(now-lastFrame>=1000/(innerWidth<700?24:30)){lastFrame=now;if(!reduced)wind.value=now*.001;render(now);}
     if(!reduced||now-started<2400||Math.abs(yaw-targetYaw)>.001||Math.abs(pitch-targetPitch)>.001||Math.abs(viewMix-targetViewMix)>.001)frame=requestAnimationFrame(animate);
   };
-  const wake=()=>{if(!frame&&visible&&!document.hidden&&!destroyed)frame=requestAnimationFrame(animate);};
+  const wake=()=>{if(!frame&&visible&&!document.hidden&&!destroyed&&!streetOpen)frame=requestAnimationFrame(animate);};
+  streetOpen=Boolean(document.querySelector("dialog[open]"));
+  const onStreetView=(event:Event)=>{
+    streetOpen=Boolean((event as CustomEvent<{open:boolean}>).detail?.open);
+    if(streetOpen){cancelAnimationFrame(frame);frame=0;hideBuilding();}
+    else if(visible&&!document.hidden){render();wake();}
+  };
+  document.addEventListener("atlas:street-view",onStreetView);
   const onView=()=>{
     blockView=!blockView;targetViewMix=blockView?1:0;targetYaw=targetPitch=0;hideBuilding();
     viewButton.setAttribute("aria-pressed",String(blockView));viewButton.textContent=blockView?"Back to the lot":"See the block";
@@ -228,7 +255,7 @@ async function startGarden(root:HTMLElement){
   renderer.domElement.addEventListener("webglcontextlost",onContextLost);
   const cleanup=()=>{
     if(destroyed)return;destroyed=true;cancelAnimationFrame(frame);sizeObserver.disconnect();headerObserver.disconnect();visibilityObserver.disconnect();
-    document.removeEventListener("visibilitychange",onVisibility);media.removeEventListener("change",onPreference);viewButton.removeEventListener("click",onView);
+    document.removeEventListener("atlas:street-view",onStreetView);document.removeEventListener("visibilitychange",onVisibility);media.removeEventListener("change",onPreference);viewButton.removeEventListener("click",onView);
     renderer.domElement.removeEventListener("pointerdown",onDown);renderer.domElement.removeEventListener("pointermove",onMove);renderer.domElement.removeEventListener("pointerup",onUp);renderer.domElement.removeEventListener("pointercancel",onUp);renderer.domElement.removeEventListener("pointerleave",hideBuilding);
     renderer.domElement.removeEventListener("webglcontextlost",onContextLost);resources.forEach(resource=>resource.dispose());renderer.dispose();renderer.domElement.remove();
   };

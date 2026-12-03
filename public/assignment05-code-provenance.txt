@@ -103,3 +103,22 @@ research dataset was modified. The Pause breeze UI was removed at Mere's
 request. See the block changes only the camera, not the data.
 The new city-context rendering code and integration were developed with
 Codex assistance. All original data and botanical asset credits apply.
+
+Glenmore street photographs and rooflines - 3 December 2026
+The westbound sequence contains six consecutive KartaView photographs by
+Nichan Iskandarian, 15 November 2018, sequence 1306841, frames 2463–2468.
+They were resized and encoded as WebP under CC BY-SA 4.0. Original links,
+credits, reported headings, coordinates and GPS accuracy are in
+images/final-atlas/glenmore/street-photo-credits.json. The slider selects
+the recorded frames. Playback uses the original one-second cadence.
+The independent July 2021 panorama near 486 is displayed through Google's
+own viewer. The archived views do not establish present site conditions.
+
+scripts/prepare_glenmore_street.py extracts the 2022 OTI sidewalk polygons
+and pavement-edge lines. It matches the two adjoining building records
+to PLUTO lots. scripts/prepare_glenmore_surveys.py matches the two building
+identifiers and tests geometry and height agreement before using 2014
+CityGML surfaces in the opening. Three multi-level roofs qualified.
+The other volumes use the later footprint and height. The source imagery,
+scene geometry, botanical interpretation and vegetation analysis are dated
+separately. Codex assisted in sourcing, coding and checking this update.

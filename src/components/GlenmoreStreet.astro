@@ -1,0 +1,150 @@
+---
+import { readFile } from "node:fs/promises";
+import { url } from "@lib/utils";
+
+type Frame = { files: string[]; latitude: number; longitude: number; captured: string; source: string };
+type Point = [number, number];
+const read = async (path: string) => JSON.parse(await readFile("public/" + path, "utf8"));
+const base = "images/final-atlas/glenmore/";
+const [credits, street, lots] = await Promise.all([
+  read(base + "street-photo-credits.json"),
+  read("data/final-atlas/glenmore-sidewalks.json"),
+  read("data/final-atlas/garden-signals.json")
+]);
+const frames: Frame[] = credits.frames;
+const panorama = "https://www.google.com/maps/@?api=1&map_action=pano&pano=XVjeBqNPv3sKWLGxjHRvoA&heading=132&pitch=0&fov=84";
+const embed = "https://www.google.com/maps/embed?pb=!4v1796338797674!6m8!1m7!1sXVjeBqNPv3sKWLGxjHRvoA!2m2!1d40.67375054172603!2d-73.8922849763637!3f132!4f0!5f0.5513555580027417";
+const [west, south, east, north] = street.frame_epsg3857;
+const toDrawing = (frame: Frame): Point => {
+  const rad = Math.PI / 180;
+  const x = 6378137 * frame.longitude * rad;
+  const y = 6378137 * Math.asinh(Math.tan(frame.latitude * rad));
+  return [12 * (x - west) / (east - west) - 6, 6 - 12 * (y - south) / (north - south)];
+};
+const pts = frames.map(toDrawing);
+const line = (ring: Point[]) => ring.map(([x,y]) => x.toFixed(4) + "," + (-y).toFixed(4)).join(" ");
+const outline: Point[] = lots.parcels[street.bbl].outline[0][0];
+const frameAlt = [
+  "Looking west from Miller Avenue past a brick corner building, fluted columns and iron railings.",
+  "Moving west past the columned corner frontage, with wires running across the sky.",
+  "Glenmore Avenue seen past parked vehicles, stoops and a street tree.",
+  "The camera moves closer to the tree and the low houses along the sidewalk.",
+  "A view down the avenue with houses, fencing and a tree opening in the sidewalk.",
+  "Midblock, with pale siding, steps, metal fences, overhead lines and parked vehicles."
+];
+---
+<a class="street-invitation" href={frames[0].source} data-street-open aria-haspopup="dialog">
+  <img src={url(base + frames[0].files[1])} alt="" title="Nichan Iskandarian, 2018. © Grab and KartaView Contributors. CC BY-SA 4.0." width="108" height="65" />
+  <span>Walk onto Glenmore <small aria-hidden="true">November 2018</small></span>
+</a>
+<dialog class="street-room" id="glenmore-street" aria-labelledby="street-title" data-street-room>
+  <div class="street-page">
+    <header class="street-mast">
+      <div><p>East New York, Brooklyn</p><h2 id="street-title">Along Glenmore Avenue</h2></div>
+      <button type="button" data-street-close aria-label="Close street view and return to the garden">Back to the garden</button>
+    </header>
+    <div class="street-body">
+      <div class="street-film" data-street-film>
+        <div class="street-aperture">
+          {frames.map((f,i) => <img data-street-still data-image={url(base + f.files[0])}
+            data-srcset={f.files.length > 1 ? url(base + f.files[1]) + " 960w, " + url(base + f.files[0]) + " 1920w" : undefined}
+            data-time={f.captured.slice(11,19)} data-source={f.source} class:list={[{"shown":i===0}]} aria-hidden={i!==0}
+            width="1920" height="1080" alt={frameAlt[i]} />)}
+        </div>
+        <div class="street-transport">
+          <button type="button" data-street-play>Play the five seconds</button>
+          <input type="range" min="0" max="5" step="1" value="0" data-street-range aria-label="Street photograph, from Miller Avenue west along Glenmore" aria-valuetext="13:13:20, first of six photographs" />
+          <time data-street-time>13:13:20</time>
+        </div>
+        <p class="street-credit">Photographs by {credits.photographer}. {credits.credit}. <a href={credits.licenseUrl}>{credits.license}</a>. <a data-street-original href={frames[0].source}>Original frame</a></p>
+      </div>
+      <aside class="street-margin">
+        <p class="street-date">November 15, 2018</p>
+        <h3>From Miller Avenue</h3>
+        <p>At the corner, a row of fluted columns catches the light. Five seconds west, the sidewalk passes a street tree, iron fences and the steps to a row of houses.</p>
+        <figure class="street-trace">
+          <svg viewBox="-2.5 -4.25 8.25 6.55" role="img" aria-label="North-up diagram of recorded camera positions along Glenmore Avenue, northeast of lot 492">
+            {street.pavement_edges.map((p:{points:Point[]})=><polyline points={line(p.points)} class="street-edge"/>)}
+            <polygon points={line(outline)} class="street-lot"/>
+            <path d="M.55,.24 l.84,.37" class="street-track"/>
+            <text x="1.53" y=".86">492</text>
+            <polyline points={pts.map(p => p.join(",")).join(" ")} class="street-track"/>
+            {pts.map(([x,y],i)=><circle data-street-point cx={x} cy={y} r={i===0?.17:.084} class:list={["street-stop",{"current":i===0}]}/>)}
+          </svg>
+          <figcaption>Camera positions and the outline of 492. North is up.</figcaption>
+        </figure>
+        <div class="street-pano-invite">
+          <h3>Turn toward 492</h3>
+          <p>In July 2021, a second camera stood farther west, near 486 Glenmore. Look southeast from there toward the lot.</p>
+          <button data-panorama-open type="button">Look across the street</button>
+        </div>
+      </aside>
+    </div>
+    <div data-panorama-panel class="street-panorama" hidden>
+      <div class="panorama-heading"><div><p class="street-date">July 2021</p><h3>Across from the frontage</h3></div><button type="button" data-film-back>Back to the photographs</button></div>
+      <iframe data-panorama-src={embed} title="Google Street View near 486 Glenmore Avenue, initially facing southeast toward 492, July 2021" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <p>Drag to look along the frontage. <a href={panorama} target="_blank" rel="noopener">Open in Google Maps</a></p>
+    </div>
+  </div>
+</dialog>
+<script>
+  import "@scripts/glenmore-street";
+</script>
+<style>
+  .street-invitation{display:inline-flex;align-items:center;gap:.65rem;color:inherit;text-shadow:inherit;text-decoration:none;font:inherit;min-height:44px}
+  .street-invitation img{width:3.65rem;height:2.35rem;object-fit:cover;border:1px solid #e4e7d5;box-shadow:0 2px 12px #1d322d42;transition:transform .24s}
+  .street-invitation:hover img{transform:translateY(-2px)}
+  .street-invitation small{display:none}
+  @media(min-width:850px) and (min-height:540px){
+    .street-invitation{position:absolute;right:0;bottom:calc(100% + .75rem);display:block;width:clamp(9rem,13.5vw,13.5rem);padding:.28rem;background:#f0efe0;color:#263b2d;text-shadow:none;box-shadow:0 4px 24px #172d2536;transition:transform .25s;line-height:1.15}
+    .street-invitation:hover{transform:translateY(-3px)}
+    .street-invitation img{width:100%;height:auto;aspect-ratio:16/9;border:0;box-shadow:none;display:block}
+    .street-invitation:hover img{transform:none}
+    .street-invitation span{display:block;padding:.4rem .28rem .25rem;font-size:1.05rem;text-decoration:none!important}
+    .street-invitation small{display:block;font-size:.78rem;color:#53634c;margin-top:.13rem}
+  }
+  .street-invitation span{text-decoration:underline;text-decoration-color:#e9eddb85;text-underline-offset:.3em}
+  .street-room{position:fixed;inset:0;margin:auto;border:0;padding:0;width:min(95vw,96rem);max-width:100vw;max-height:94dvh;overflow:auto;overscroll-behavior:contain;background:#f2f1e5;color:#24392b;font:400 1rem/1.42 "Times New Roman",Times,serif;box-shadow:0 18px 100px #0b1b1680;text-shadow:none;scrollbar-color:#a7afa1 #f2f1e5}
+  .street-room::backdrop{background:#10251eda;backdrop-filter:blur(6px)}
+  .street-room[open]{animation:develop .4s ease-out both}
+  @keyframes develop{from{opacity:.05;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .street-page{padding:clamp(1rem,2.4vw,2.7rem)}
+  .street-room button,.street-room a{color:inherit;font:inherit}
+  .street-room button{background:transparent;border:0;padding:.4rem 0;cursor:pointer;text-decoration:underline;text-underline-offset:.28em;text-decoration-color:#a0a993;min-height:44px}
+  .street-room :focus-visible{outline:2px solid #527646;outline-offset:3px}
+  .street-room a{text-underline-offset:.19em;text-decoration:underline}
+  .street-room h2,.street-room h3,.street-room p,.street-room figure{margin:0}
+  .street-mast,.panorama-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .street-mast{margin-bottom:clamp(1rem,2.35vw,2.2rem)}
+  .street-mast p,.street-date{color:#53664e;font-size:.97rem}
+  .street-mast h2{font:400 clamp(2.05rem,4.25vw,4.25rem)/1 "Times New Roman",Times,serif;letter-spacing:-.045em;margin:.12em 0}
+  .street-mast button,.panorama-heading button{flex:none}
+  .street-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(13rem,19%);gap:clamp(1.1rem,2.9vw,3rem);align-items:start}
+  .street-aperture{position:relative;aspect-ratio:16/9;overflow:hidden;background:#333c34}
+  .street-aperture img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .22s ease}
+  .street-aperture img.shown{opacity:1}
+  .street-transport{display:flex;align-items:center;gap:1rem;min-height:3.5rem}
+  .street-transport button{min-width:9rem;text-align:left}
+  .street-transport input{flex:1;min-width:1rem;accent-color:#496847;cursor:pointer}
+  .street-transport time{font-variant-numeric:tabular-nums}
+  .street-credit,.street-trace figcaption{font-size:.85rem;line-height:1.4;color:#586753}
+  .street-margin h3,.street-panorama h3{font:400 clamp(1.4rem,2.1vw,2.05rem)/1.06 "Times New Roman",Times,serif;letter-spacing:-.03em;margin:.3rem 0 .65rem}
+  .street-trace{max-width:14rem;padding:.7rem 0}
+  .street-trace svg{display:block;width:100%;height:auto;max-height:14vh}
+  .street-trace text{font:400 .65px "Times New Roman",Times,serif;fill:#283d2b}
+  .street-edge,.street-track{fill:none;stroke:#9da993;stroke-width:.027}
+  .street-track{stroke:#51674c;stroke-width:.055}
+  .street-lot{fill:#c5d4b6;stroke:#597151;stroke-width:.04}
+  .street-stop{fill:#61765a}.street-stop.current{fill:#704c36;stroke:#fff9e8;stroke-width:.045}
+  .street-trace figcaption{margin:.25rem 0}
+  .street-pano-invite{border-top:1px solid #bdc7b4;padding-top:.65rem}
+  .street-pano-invite p{font-size:.96rem}
+  .street-panorama iframe{display:block;width:100%;height:clamp(18rem,54dvh,42rem);border:0;background:#c8d2c2;margin:.8rem 0}
+  .street-room [hidden]{display:none!important}
+  :global(html:has(.street-room[open])){overflow:hidden}
+  @media(min-width:741px) and (max-height:820px){.street-room{width:min(95vw,calc(160dvh - 1rem),96rem)}.street-page{padding:1.1rem 1.6rem}.street-mast{margin-bottom:1rem}.street-mast h2{font-size:clamp(2.2rem,3.1vw,3.6rem);margin:0}.street-body{grid-template-columns:minmax(0,1fr) minmax(15rem,22%);gap:1.7rem}.street-trace svg{max-height:12vh}.street-transport{min-height:3.15rem}}
+  @media(max-width:740px){.street-invitation{gap:.4rem;font-size:.95rem}.street-invitation img{width:2.55rem;height:1.7rem}.street-room{width:100%;max-height:100dvh}.street-page{padding:1rem}.street-mast{align-items:end}.street-mast h2{font-size:2.08rem}.street-mast button,.panorama-heading button{font-size:.9rem;max-width:6rem}.street-body{display:block}.street-margin{display:grid;grid-template-columns:minmax(0,1fr) minmax(6rem,32%);column-gap:1rem;margin-top:1.1rem}.street-margin>.street-date,.street-margin>h3,.street-margin>p{grid-column:1}.street-margin .street-trace{grid-column:2;grid-row:1 / 4;align-self:center;padding:0}.street-pano-invite{grid-column:1 / -1;margin-top:.9rem}.street-transport{gap:.65rem}.street-transport button{min-width:0}.street-trace svg{max-height:12vh}.street-trace figcaption{font-size:.78rem}.street-panorama iframe{height:52dvh}}
+  @media(max-height:580px) and (min-width:741px){.street-room{max-height:100dvh}.street-aperture{max-height:64dvh}.street-room .street-trace{display:none}}
+  @media(prefers-reduced-motion:reduce){.street-room[open],.street-aperture img,.street-invitation,.street-invitation img{animation:none;transition:none}.street-invitation:hover,.street-invitation:hover img{transform:none}}
+  @media print{.street-invitation,.street-room{display:none!important}}
+</style>

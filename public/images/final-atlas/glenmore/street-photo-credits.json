@@ -1,0 +1,97 @@
+{
+  "photographer": "Nichan Iskandarian",
+  "credit": "© Grab and KartaView Contributors",
+  "terms": "https://kartaview.org/terms",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "sourceSequence": "https://api.kartaview.org/2.0/sequence/1306841?join=user",
+  "modifications": "Resized from the full 3072 × 1728 processed photograph and encoded as WebP. Full frame, original colors and orientation.",
+  "frames": [
+    {
+      "files": [
+        "glenmore-corner-1920.webp",
+        "glenmore-corner-960.webp"
+      ],
+      "captured": "2018-11-15 13:13:20.000",
+      "timezone": "unspecified",
+      "latitude": 40.673863,
+      "longitude": -73.891438,
+      "headingDegrees": 260,
+      "gpsAccuracyMetres": 9.3,
+      "source": "https://kartaview.org/details/1306841/2463",
+      "metadata": "https://api.kartaview.org/2.0/photo/328757837",
+      "sourceImage": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlOS5vcGVuc3RyZWV0Y2FtLm9yZy9maWxlcy9waG90by8yMDE4LzExLzE1L3Byb2MvMTMwNjg0MV8zYWQxNV8yNDYzLmpwZw"
+    },
+    {
+      "files": [
+        "glenmore-step-2464.webp"
+      ],
+      "captured": "2018-11-15 13:13:21.000",
+      "timezone": "unspecified",
+      "latitude": 40.673855,
+      "longitude": -73.89149,
+      "headingDegrees": 262,
+      "gpsAccuracyMetres": 9.3,
+      "source": "https://kartaview.org/details/1306841/2464",
+      "metadata": "https://api.kartaview.org/2.0/photo/328757847",
+      "sourceImage": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlOS5vcGVuc3RyZWV0Y2FtLm9yZy9maWxlcy9waG90by8yMDE4LzExLzE1L3Byb2MvMTMwNjg0MV8zYWQxNV8yNDY0LmpwZw"
+    },
+    {
+      "files": [
+        "glenmore-step-2465.webp"
+      ],
+      "captured": "2018-11-15 13:13:22.000",
+      "timezone": "unspecified",
+      "latitude": 40.673843,
+      "longitude": -73.891563,
+      "headingDegrees": 257,
+      "gpsAccuracyMetres": 10.9,
+      "source": "https://kartaview.org/details/1306841/2465",
+      "metadata": "https://api.kartaview.org/2.0/photo/328757861",
+      "sourceImage": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlOS5vcGVuc3RyZWV0Y2FtLm9yZy9maWxlcy9waG90by8yMDE4LzExLzE1L3Byb2MvMTMwNjg0MV8zYWQxNV8yNDY1LmpwZw"
+    },
+    {
+      "files": [
+        "glenmore-step-2466.webp"
+      ],
+      "captured": "2018-11-15 13:13:23.000",
+      "timezone": "unspecified",
+      "latitude": 40.673832,
+      "longitude": -73.891653,
+      "headingDegrees": 261,
+      "gpsAccuracyMetres": 15.3,
+      "source": "https://kartaview.org/details/1306841/2466",
+      "metadata": "https://api.kartaview.org/2.0/photo/328757869",
+      "sourceImage": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlOS5vcGVuc3RyZWV0Y2FtLm9yZy9maWxlcy9waG90by8yMDE4LzExLzE1L3Byb2MvMTMwNjg0MV8zYWQxNV8yNDY2LmpwZw"
+    },
+    {
+      "files": [
+        "glenmore-step-2467.webp"
+      ],
+      "captured": "2018-11-15 13:13:24.000",
+      "timezone": "unspecified",
+      "latitude": 40.67382,
+      "longitude": -73.891742,
+      "headingDegrees": 261,
+      "gpsAccuracyMetres": 10.9,
+      "source": "https://kartaview.org/details/1306841/2467",
+      "metadata": "https://api.kartaview.org/2.0/photo/328757883",
+      "sourceImage": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlOS5vcGVuc3RyZWV0Y2FtLm9yZy9maWxlcy9waG90by8yMDE4LzExLzE1L3Byb2MvMTMwNjg0MV8zYWQxNV8yNDY3LmpwZw"
+    },
+    {
+      "files": [
+        "glenmore-midblock-1920.webp",
+        "glenmore-midblock-960.webp"
+      ],
+      "captured": "2018-11-15 13:13:25.000",
+      "timezone": "unspecified",
+      "latitude": 40.67381,
+      "longitude": -73.891821,
+      "headingDegrees": 261,
+      "gpsAccuracyMetres": 9.3,
+      "source": "https://kartaview.org/details/1306841/2468",
+      "metadata": "https://api.kartaview.org/2.0/photo/328757887",
+      "sourceImage": "https://cdn.kartaview.org/pr:sharp/aHR0cHM6Ly9zdG9yYWdlOS5vcGVuc3RyZWV0Y2FtLm9yZy9maWxlcy9waG90by8yMDE4LzExLzE1L3Byb2MvMTMwNjg0MV8zYWQxNV8yNDY4LmpwZw"
+    }
+  ]
+}

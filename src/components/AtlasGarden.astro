@@ -1,4 +1,5 @@
 ---
+import GlenmoreStreet from "./GlenmoreStreet.astro";
 import { url } from "@lib/utils";
 const config = {
   signals: url("data/final-atlas/garden-signals.json"),
@@ -28,14 +29,15 @@ const config = {
       <details class="garden-about">
         <summary>About this scene</summary>
         <div>
-          <p>The pale line follows the recorded boundary of 492 Glenmore Avenue. The surrounding buildings use NYC OTI footprints and recorded roof heights, downloaded December 3, 2026. Horizontal and vertical scales match. Missing roof heights remain flat. Point to or tap a building to read its recorded roof height.</p>
-          <p>The ground is the 2022 aerial photograph. These separately dated records are brought together as a study scene, not a reconstruction of a single moment. Street surfaces are visible in the photograph; no street layout is invented.</p>
-          <p>Illustrative plants take their positions from 2022 NDVI pixel centres above 0.20 inside this parcel. Plant species, height, number, materials, light and breeze are artistic choices. The 2022 image is also projected onto the later recorded building envelopes. Wall materials are generic, not surveyed facades. The photographs, maps and measured results follow below.</p>
+          <p>The pale line follows the recorded boundary of 492 Glenmore Avenue. Three buildings, including the house next door at 488 Glenmore, use roof and wall surfaces from NYC’s 2014 aerial survey. The other 46 use city footprints and recorded heights downloaded in December 2026. Point to a building for its record.</p>
+          <p>The ground comes from the 2022 aerial photograph. NYC’s 2022 planimetric survey traces the sidewalks and pavement edges. The street photographs open at Miller Avenue and follow Glenmore west for five seconds in November 2018. A separate July 2021 panorama looks toward the parcel.</p>
+          <p>Illustrative plants take their positions from 2022 NDVI pixel centres above 0.20 inside this parcel. Plant species, height, number, materials, light and breeze are artistic choices. The same 2022 image supplies roof colour. The wall colours are illustrative. Look at the street photographs for the brickwork, porches and railings recorded on this block. The photographs, maps and measured results follow below.</p>
           <p>Botanical models: Poly Haven, CC0. <a href={url("models/garden/asset-credits.json")}>Asset credits</a> - <a href={url("assignment_04/")+"?parcel=3037250012"}>View the source photograph</a>.</p>
         </div>
       </details>
     </div>
     <div class="garden-actions">
+      <GlenmoreStreet/>
       <button type="button" class="garden-view" data-garden-view aria-pressed="false" hidden>See the block</button>
       <a class="garden-enter" href="#archive">Read the atlas</a>
     </div>
@@ -78,6 +80,7 @@ const config = {
   .garden-enter{display:block;font-size:1.18rem;line-height:1.2;padding:.8rem 1.3rem;color:#263f2c!important;background:rgba(238,241,226,.94);border:1px solid rgba(238,241,226,.7);text-decoration:none;text-shadow:none;min-height:48px;transition:background .2s}
   .garden-enter:hover{background:#f7f6e9}
   .garden-opening :focus-visible{outline:2px solid #b9d1a0;outline-offset:5px}
+  @media(min-width:701px) and (max-width:940px){.garden-actions{gap:.7rem}.garden-footnote{max-width:12rem}}
   @media(max-width:700px){.garden-opening{--garden-header-height:120px;min-height:36rem}.garden-heading{top:2.8rem;left:5%;right:5%}.garden-heading h1{font-size:clamp(3.6rem,15vw,5.3rem);line-height:.85}.garden-place{font-size:.94rem;margin-bottom:1rem!important}.garden-deck{font-size:1.06rem;margin-top:1.15rem!important}.garden-author{font-size:.95rem}.garden-bottom{left:1.1rem;right:1.1rem;bottom:1.3rem;gap:1rem;align-items:end}.garden-actions{flex-direction:column;align-items:end;gap:.4rem}.garden-enter{font-size:1.05rem;padding:.75rem 1rem}.garden-footnote{font-size:.9rem;max-width:11rem}.garden-view{font-size:.94rem;min-height:40px;padding:.5rem .75rem}.garden-about>div{font-size:.95rem;bottom:6.1rem;max-height:calc(100svh - 12rem)}}
   @media(prefers-reduced-motion:reduce){.garden-world,.garden-enter{transition:none}}
   @media print{.garden-world,.garden-atmosphere,.garden-view{display:none!important}.garden-opening{height:30rem;min-height:0}.garden-image-fallback{opacity:.5}.garden-bottom{color:#263f2c;text-shadow:none}.garden-about{display:none}}
