@@ -8,8 +8,8 @@ release and preserves the MapPLUTO lot polygons.
 
 All tax lots with PLUTO LandUse code 11 (Vacant Land) are retained in the
 source GeoJSON, including records without usable geometry. The 24,663
-administrative records include 423 null and 27 empty geometries, leaving
-24,213 mapped features. prepare_assignment04_data.py applies that mapping
+administrative records include 423 null geometries and no empty geometries, leaving
+24,240 mapped features. prepare_assignment04_data.py applies that mapping
 filter while retaining the full administrative denominator. The East New
 York screening set is read directly from the original matched 254-lot GIS layer rather than
 reconstructed from its bounding rectangle.
@@ -24,7 +24,7 @@ import json
 from pathlib import Path
 
 import geopandas as gpd
-from shapely.geometry import box
+from shapely.geometry import box, shape
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,7 +62,7 @@ def write_geojson(frame: gpd.GeoDataFrame, destination: Path) -> None:
         destination,
         driver="GeoJSON",
         engine="pyogrio",
-        coordinate_precision=6,
+        coordinate_precision=8,
     )
     if any(shape is not None for shape in empty_shapes):
         payload = json.loads(destination.read_text(encoding="utf-8"))
@@ -72,6 +72,22 @@ def write_geojson(frame: gpd.GeoDataFrame, destination: Path) -> None:
             if empty_shape is not None:
                 feature["geometry"] = empty_shape
         destination.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    # Tiny cadastral slivers can disappear when longitude/latitude coordinates
+    # are rounded too aggressively. Check the serialized geometry, not only
+    # the in-memory GeoDataFrame, so a lower output precision cannot silently
+    # shrink the mappable population again.
+    payload = json.loads(destination.read_text(encoding="utf-8"))
+    serialized_mapped = sum(
+        feature["geometry"] is not None
+        and not shape(feature["geometry"]).is_empty
+        for feature in payload["features"]
+    )
+    expected_mapped = sum(
+        geometry is not None and not geometry.is_empty
+        for geometry in frame.geometry
+    )
+    if len(payload["features"]) != len(frame) or serialized_mapped != expected_mapped:
+        raise ValueError("GeoJSON serialization lost records or nonempty source geometries")
 
 
 def main() -> None:

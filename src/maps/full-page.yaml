@@ -8,7 +8,7 @@ config:
   zoom: 9.45
 
 layers:
-  # NYC-wide context. These are 24,213 nonempty polygons from the 24,663
+  # NYC-wide context. These are 24,240 nonempty polygons from the 24,663
   # records coded Vacant Land (LandUse 11) in PLUTO/MapPLUTO 26v2. They are context,
   # not parcels for which the historical or NDVI analysis has been completed.
   - id: citywide-vacant-land

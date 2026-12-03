@@ -79,3 +79,7 @@ html{scroll-behavior:smooth;scroll-padding-top:6rem}
  .atlas-section-heading{margin-bottom:1.8rem}
  .atlas-body h2{font-size:clamp(2.1rem,8.5vw,3rem)}
 }
+
+.atlas-closing-reading{max-width:58rem;font-size:clamp(1.2rem,2vw,1.55rem);line-height:1.45;margin:2.5rem 0}
+
+@media(min-width:701px){.atlas-entry-viewer .time-archive[data-mode="street"]{--archive-stage-height:clamp(30rem,72svh,54rem)}}

@@ -1,0 +1,128 @@
+{
+  "checked_date": "2026-12-03",
+  "release": "26v2 - August 2026",
+  "complete_city_rows": 858284,
+  "checks": "Official CSV attributes and official FGDB geometry reconciled against the pinned complete GeoParquet; then the full exporter/preparation pipeline was rerun.",
+  "counts": {
+    "city_records": 24663,
+    "city_mapped": 24240,
+    "city_null": 423,
+    "city_empty": 0,
+    "screening": 254,
+    "samples": 14
+  },
+  "boroughs": [
+    {
+      "code": "MN",
+      "name": "Manhattan",
+      "records": 925,
+      "mapped": 787,
+      "not_mapped": 138
+    },
+    {
+      "code": "BX",
+      "name": "Bronx",
+      "records": 3684,
+      "mapped": 3592,
+      "not_mapped": 92
+    },
+    {
+      "code": "BK",
+      "name": "Brooklyn",
+      "records": 5211,
+      "mapped": 5159,
+      "not_mapped": 52
+    },
+    {
+      "code": "QN",
+      "name": "Queens",
+      "records": 7531,
+      "mapped": 7421,
+      "not_mapped": 110
+    },
+    {
+      "code": "SI",
+      "name": "Staten Island",
+      "records": 7312,
+      "mapped": 7281,
+      "not_mapped": 31
+    }
+  ],
+  "all_city_bbl_sets_equal": true,
+  "vacant_attributes_equal_after_whitespace_normalization": true,
+  "official_vacant_geometry_wkb_equal_count": 24240,
+  "mapped_positive_area_valid_polygon_count": 24240,
+  "locator_points_strictly_inside_web_parcels_count": 24240,
+  "max_web_coordinate_roundtrip_error_feet_after_2ft_simplification": 0.021745184081043017,
+  "restored_small_parcel_count": 27,
+  "restored_small_parcel_bbls": [
+    "1013440138",
+    "2024760045",
+    "2026230616",
+    "2028440048",
+    "2031650059",
+    "2038320121",
+    "2039950037",
+    "2050100169",
+    "2050100175",
+    "2054080138",
+    "2055310101",
+    "2057560239",
+    "3008210102",
+    "3011640112",
+    "3015040148",
+    "3025500085",
+    "3057100074",
+    "3067620178",
+    "3076360031",
+    "3087810020",
+    "4026740020",
+    "4036370026",
+    "4039230001",
+    "4113740150",
+    "4117240133",
+    "5016800500",
+    "5040520009"
+  ],
+  "precision_issue": "Six-decimal GeoJSON serialization collapsed 27 genuine small polygons; seven decimals still collapsed 1. Eight decimals preserve all 24240 nonempty official vacancy geometries.",
+  "parquet_sha256": "23a50c46f84670c2af052c0cde2b6c1970dd2d66197d7caa1f93898d87486520",
+  "official_csv_sha256": "c65fac81cdc119ac4528fc78d11474419cd50d0fde1a1b06be42ba8961d24cf9",
+  "published_source_sha256": "a69cdfacd0a867e0f725569421a33415cc5bc53f2f3e0e6af3533bd57bac8d14",
+  "published_citywide_sha256": "288e180b232a28579ea6789117cfd3841f625df91d4f6792e5bc05ff85d7cb23",
+  "published_citywide_sites_sha256": "3add5dac06e19b95e076675e926cd7bf59143dd19661f76a460b10922d6c1131",
+  "scope": "The 14 parcel measurements and the 2022 NDVI analysis were not altered by this citywide geometry repair. This is source and computational verification, not field validation of contemporary ecological conditions.",
+  "all_checks_passed": true,
+  "inputs": [
+    {
+      "archive_file": "nyc_pluto_26v2_csv.zip",
+      "source_url": "https://s-media.nyc.gov/agencies/dcp/assets/files/zip/data-tools/bytes/pluto/nyc_pluto_26v2_csv.zip",
+      "role": "Official NYC Planning full-city PLUTO attribute archive",
+      "bytes": 71787243,
+      "sha256": "1df5753188a4a2e1c9a04bfe5ce98930c11a4a0b78d0445abcbcbbfea4d32919"
+    },
+    {
+      "archive_file": "nyc_mappluto_26v2_fgdb.zip",
+      "source_url": "https://s-media.nyc.gov/agencies/dcp/assets/files/zip/data-tools/bytes/mappluto/nyc_mappluto_26v2_fgdb.zip",
+      "role": "Official NYC Planning shoreline-clipped MapPLUTO geodatabase",
+      "bytes": 154621051,
+      "sha256": "b98c083e1b39f7bb5af4a9acc312d38476c561fb7afe9abadce6b517e0721e98"
+    },
+    {
+      "archive_file": "nyc_pluto_26v2_full.parquet",
+      "source_url": "https://raw.githubusercontent.com/kjhealy/nycpluto/9c25936c2479d20fd2d0300d31fd8f9af1a61ea7/inst/extdata/nyc_pluto.parquet",
+      "role": "Pinned complete GeoParquet input used by the exporter",
+      "bytes": 78997546,
+      "sha256": "23a50c46f84670c2af052c0cde2b6c1970dd2d66197d7caa1f93898d87486520"
+    }
+  ],
+  "original_data_retained": true,
+  "pipeline_scripts": [
+    "scripts/export_citywide_vacant_land.py",
+    "scripts/prepare_assignment04_data.py",
+    "scripts/recheck_citywide_26v2.py",
+    "scripts/prepare_final_atlas_locator.py"
+  ],
+  "fourteen_lot_measurements_and_geometries_unchanged": true,
+  "history_label_clarifications": 6,
+  "map_point_precision_repair": "Representative points are computed inside each serialized web polygon and retain double precision; all 24240 remain strictly inside after JSON round-trip."
+}

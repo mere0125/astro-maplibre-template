@@ -50,9 +50,21 @@ image view preserves a clear front-on reading. The frames retain matched approxi
 any two of the fourteen cases to be viewed at synchronized image years.
 These interactions replace the earlier cabinet and reflection essay.
 
-The administrative context is a retained August 2026 MapPLUTO 26v2
-snapshot. It is not a claim about the newest live release. Counts reconcile
-within the retained exports; the deleted original full-city GeoParquet
-extraction cannot be rerun from that missing temporary file. The retained
-parcel geometries, image rasters, published measurements and analysis
-scripts remain available and have been independently checked.
+The administrative context is the August 2026 MapPLUTO 26v2 snapshot.
+On December 3 the complete input was recovered, and the official 26v2
+CSV and FGDB archives were downloaded and retained. A full-source rerun
+confirmed 24663 vacant-land records and 423 records without geometry.
+It identified 27 very narrow boundaries lost during six-decimal GeoJSON
+export. The export now uses eight decimals, preserving all 24240 mapped
+boundaries. The published city data and map counts were rebuilt together.
+The complete sources, hashes and reconstruction checks are archived.
+
+The Street model adds NYC OTI building and garage footprints retrieved
+December 3, 2026 (dataset updated December 1 UTC). The recorded roof
+height field is feet above ground. Both scales match; heights are not
+exaggerated. It is a geographic massing model on a level display base,
+with 2022 aerial photography below the separately dated building record.
+No facade detail, tree height, terrain or solar exposure is reconstructed.
+Lighting, material colour and the base thickness are presentation choices.
+The source snapshot and the preparation scripts can be downloaded from
+Sources. These additions also used Codex coding and design assistance.

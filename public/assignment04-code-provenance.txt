@@ -69,9 +69,12 @@ The East New York screening context uses the original 254 matched lots
 from the earlier assignments. The citywide context uses PLUTO and
 MapPLUTO release 26v2, filtering LandUse code 11, Vacant Land.
 
-The citywide administrative count is 24,663 records. Of these, 423 have
-null geometry and 27 have empty geometry; 24,213 nonempty features can
-be drawn. The record count and mapped-feature count are kept distinct.
+The citywide administrative count is 24663 records. Of these, 423 have
+no geometry in the original source; 24240 have a nonempty boundary.
+A December 3 rerun from the complete 26v2 input recovered 27 very narrow
+boundaries that had collapsed at the earlier six-decimal export precision.
+Eight-decimal export preserves them. The source record count and mapped
+feature count are kept distinct.
 
 Primary data sources are NYC Department of City Planning PLUTO and
 MapPLUTO, NYC Office of Technology and Innovation archival aerial

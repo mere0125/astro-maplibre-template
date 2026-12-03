@@ -41,7 +41,7 @@ HISTORY = {
     },
     "cleared between 1996 and 2018": {
         "group": "built_then_open",
-        "label": "Built in 1996, open in 2018",
+        "label": "Building visible in 1996; open ground in 2018",
         "color": "#b47e60",
     },
 }
@@ -72,7 +72,7 @@ def export_geojson(frame: gpd.GeoDataFrame, filename: str, precision: int = 7) -
     for feature in value["features"]:
         if feature["properties"].get("bbl"):
             feature["id"] = str(feature["properties"]["bbl"])
-        if precision == 6 and feature["geometry"]:
+        if precision in (6, 8) and feature["geometry"]:
             feature["geometry"]["coordinates"] = rounded(feature["geometry"]["coordinates"])
     write_json(DATA / filename, value)
 
@@ -156,7 +156,7 @@ def main() -> None:
     null_count = sum(geometry is None for geometry in city.geometry)
     empty_count = sum(geometry is not None and geometry.is_empty for geometry in city.geometry)
     mapped = city.loc[[geometry is not None and not geometry.is_empty for geometry in city.geometry]].copy()
-    if (len(city), null_count, empty_count, len(mapped)) != (24663, 423, 27, 24213):
+    if (len(city), null_count, empty_count, len(mapped)) != (24663, 423, 0, 24240):
         raise ValueError("Unexpected PLUTO snapshot counts; investigate before publishing")
 
     screen = gpd.read_file(SCREEN_SOURCE)
@@ -174,11 +174,15 @@ def main() -> None:
     mapped["borough_name"] = mapped.borough.map(BOROUGH_NAMES)
     mapped["administrative_status"] = "Vacant land - PLUTO land-use code 11"
     city_fields = ["bbl", "borough", "borough_name", "geometry"]
-    export_geojson(mapped[city_fields], "citywide.geojson", precision=6)
+    export_geojson(mapped[city_fields], "citywide.geojson", precision=8)
 
-    city_centers = mapped.to_crs(2263)
+    # These are display locators for the serialized web polygons. Find an
+    # interior point in that same coordinate space and retain the resulting
+    # double precision: rounding a point to an eight-decimal grid can push it
+    # just outside an exceptionally narrow tax-lot sliver.
+    city_centers = mapped.copy()
     city_centers["geometry"] = city_centers.geometry.representative_point()
-    export_geojson(city_centers[city_fields], "citywide_sites.geojson", precision=6)
+    export_geojson(city_centers[city_fields], "citywide_sites.geojson")
 
     screen["administrative_status"] = "Vacant land - MapPLUTO 26v2, 2026"
     export_geojson(screen[["bbl", "address", "lotarea", "administrative_status", "geometry"]], "screening.geojson")
@@ -227,7 +231,7 @@ def main() -> None:
         imagery[bbl] = records
 
     group_summaries = []
-    for key, label in [("open_in_both", "Open in 1996 and 2018"), ("built_then_open", "Built in 1996, open in 2018")]:
+    for key, label in [("open_in_both", "Open in 1996 and 2018"), ("built_then_open", "Building visible in 1996; open ground in 2018")]:
         group = parcels[parcels.history_group == key]
         group_summaries.append({"id": key, "label": label, "parcels": len(group), "median_veg_pct": float(group.veg_pct.median()), "median_parcel_median_ndvi": float(group.ndvi_median.median()), "min_veg_pct": float(group.veg_pct.min()), "max_veg_pct": float(group.veg_pct.max())})
 

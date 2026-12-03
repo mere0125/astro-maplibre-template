@@ -56,13 +56,13 @@ const chapters = [
     <figcaption>One point per mappable vacant lot in MapPLUTO 26v2. The outlined window locates East New York. Borough outlines derive from NYC Planning's 2020 Neighborhood Tabulation Areas. Grid north and a five-mile scale are shown.</figcaption>
    </figure>
    <div class="atlas-city-copy">
-    <p>The retained MapPLUTO 26v2 snapshot uses land-use code 11 for Vacant Land. This is a fixed administrative record, not a live inventory. It leaves the vegetation, maintenance and visible condition of a lot to be investigated.</p>
+    <p>How much can a vacant-land record tell us about a lot’s visible history and vegetation? The retained MapPLUTO 26v2 snapshot uses land-use code 11 for Vacant Land. This is a fixed administrative record, not a live inventory. It leaves the vegetation, maintenance and visible condition of a lot to be investigated.</p>
     <dl class="atlas-counts">
      <div><dt>{manifest.counts.city_records}</dt><dd>vacant-land records in the retained five-borough export</dd></div>
      <div><dt>{manifest.counts.city_mapped}</dt><dd>with a usable map geometry</dd></div>
      <div><dt>{manifest.counts.screening}</dt><dd>matched parcels in the East New York study window</dd></div>
     </dl>
-    <p class="atlas-small">The other 450 citywide records have null or empty geometries. The close reading is a deliberately selected local study; it does not represent every vacant lot in the city.</p>
+    <p class="atlas-small">The other 423 citywide records have no source geometry. The close reading is a deliberately selected local study; it does not represent every vacant lot in the city.</p>
     <a class="atlas-text-link" href={url("assignment_04/")}>Explore the city map</a>
    </div>
   </div>
@@ -116,6 +116,7 @@ const chapters = [
    <p>Start with a shared history, or put a different history beside it. Keep the photograph year synchronized and look at the surfaces for yourself.</p>
   </div>
   <AtlasLotPair/>
+  <p class="atlas-closing-reading">The same vacant-land category contains very different surfaces. Across these fourteen lots, the historical readings and the chosen NDVI cutoff both matter when interpreting the 2022 vegetation signal.</p>
   <p class="atlas-comparison-links"><a class="atlas-text-link" href={url("assignment_04/#surfaces")}>Open the photographic map</a><a class="atlas-text-link" href={url("data/assignment04/field_register.csv")} download>Download the fourteen-lot register</a></p>
  </section>
 
@@ -124,7 +125,8 @@ const chapters = [
   <dl class="atlas-source-list">
    <div><dt>1996 and 2018</dt><dd><a href="https://maps.nyc.gov/">NYC archival aerial imagery</a>. Building-visible, open-ground or unresolved readings within present-day parcel boundaries. These snapshots do not establish continuous vacancy.</dd></div>
    <div><dt>2022</dt><dd><a href="https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP_plus/ImageServer">USDA NAIP</a>, New York four-band imagery. Red and near-infrared bands produce NDVI; RGB bands provide the photographs. Parcel calculations use the retained EPSG 3857 image grid. The archive and paired photographs share an approximately 450-foot square ground context. The companion map also contains parcel cutouts prepared in EPSG 2263 at a 300-foot square extent.</dd></div>
-   <div><dt>2026</dt><dd><a href="https://www.nyc.gov/content/planning/pages/resources/datasets/mappluto-pluto-change">NYC Planning PLUTO and MapPLUTO 26v2</a>, August 2026 snapshot, land-use code 11. The study retains this version for comparability; the live dataset has since changed. East New York geometry was matched from <a href="https://www.nyc.gov/assets/finance/jump/digitaxmaps.html">NYC Finance tax-lot data</a> using borough, block and lot identifiers. Current boundaries may differ from historical boundaries.</dd></div>
+   <div><dt>2026</dt><dd><a href="https://www.nyc.gov/content/planning/pages/resources/datasets/mappluto-pluto-change">NYC Planning PLUTO and MapPLUTO 26v2</a>, August 2026 snapshot, land-use code 11. The study retains this version for comparability; the live dataset has since changed. East New York geometry was matched from <a href="https://www.nyc.gov/assets/finance/jump/digitaxmaps.html">NYC Finance tax-lot data</a> using borough, block and lot identifiers. Current boundaries may differ from historical boundaries. The full 26v2 extraction was rebuilt and checked against the official CSV and geodatabase on December 3. <a href={url("data/final-atlas/source-rebuild-check.json")} download>Full-source verification record</a>.</dd></div>
+   <div><dt>Street model</dt><dd><a href="https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue">NYC OTI building and garage footprints</a>, downloaded December 3, 2026 from the snapshot updated December 1 (UTC). Recorded roof heights are in feet above ground; horizontal and vertical model scales match. These current building records sit over the 2022 aerial image as separate dated evidence. A level base and display lighting are used; terrain, tree heights and facade details are not reconstructed. <a href={url("data/final-atlas/building-source-snapshot.zip")} download>Download the source snapshot</a>.</dd></div>
    <div><dt>Map context</dt><dd><a href="https://data.cityofnewyork.us/City-Government/2020-Neighborhood-Tabulation-Areas-NTAs-/9nt8-h7nd">2020 Neighborhood Tabulation Areas</a> supply dissolved borough outlines. NAD83 New York Long Island, US survey feet - EPSG 2263. The interactive companion retains its own basemap attribution.</dd></div>
    <div><dt>Making the atlas</dt><dd>Materials developed through Assignments 2, 3 and 4 were edited into this narrative website. The atlas uses administrative records and image-based measurements. It does not classify forest cover or measure habitat quality, public access or cooling benefits. The spatial workflow, dated images, code and downloadable values remain inspectable. <a href={url("assignment05-code-provenance.txt")}>Code origins and AI assistance</a>.</dd></div>
   </dl>

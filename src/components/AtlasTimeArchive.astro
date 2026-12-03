@@ -22,6 +22,7 @@ const years = ["1996","2018","2022"];
     <div class="archive-modes" aria-label="Photographic archive view">
       <button type="button" data-archive-mode="layers" aria-pressed="true">Time layers</button>
       <button type="button" data-archive-mode="single" aria-pressed="false">Single image</button>
+      <button type="button" data-archive-mode="street" aria-pressed="false">Street model</button>
     </div>
   </div>
   <div class="archive-stage" data-archive-stage>
@@ -31,9 +32,20 @@ const years = ["1996","2018","2022"];
     </div>
     <div class="archive-canvas" data-archive-canvas aria-hidden="true"></div>
     <div class="archive-plane-labels" aria-hidden="true">{years.map(year=><span data-archive-plane-label={year}>{year}</span>)}</div>
-    <button class="archive-reset" data-archive-reset type="button" hidden>Reset the view</button>
+    <div class="archive-view-tools">
+      <div class="archive-zoom" data-archive-zoom hidden aria-label="Street model zoom"><button type="button" data-archive-zoom-in aria-label="Zoom in on the street model">+</button><button type="button" data-archive-zoom-out aria-label="Zoom out of the street model">−</button></div>
+      <button class="archive-reset" data-archive-reset type="button" hidden>Reset the view</button>
+    </div>
+    <span class="archive-model-north" data-archive-model-north hidden aria-hidden="true">N</span>
+    <div class="archive-model-key" data-archive-model-key hidden><span class="archive-model-swatch" aria-hidden="true"></span><span>Selected parcel</span></div>
   </div>
   <p class="archive-stage-guide" data-archive-guide>Three photographs of the same ground. Choose a year to look closely.</p>
+  <div class="archive-model-note" data-archive-model-note hidden>
+    <p data-archive-model-stat></p>
+    <p class="archive-model-selection" data-archive-building aria-live="polite">Choose a building to read its recorded roof height.</p>
+    <p>2022 aerial surface with the separately dated NYC building record. Building heights use recorded feet at the ground scale; the ground is level. Lighting is for display, not a solar study.</p>
+    <a href="https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue/about_data" target="_blank" rel="noreferrer">NYC building source and metadata</a>
+  </div>
   <div class="archive-years" aria-label="Choose a dated photograph">
     {years.map(year=><button type="button" data-archive-year={year} aria-pressed={year==="2022"}>
       <span class="archive-year">{year}</span>
@@ -52,7 +64,7 @@ const years = ["1996","2018","2022"];
     </div>
   </div>
   <p class="archive-caption" aria-live="polite" data-archive-caption>NYC aerial photographs from 1996 and 2018, and USDA NAIP imagery from 2022. All show the same approximately {manifest.image_display.context_side_feet}-foot square. Depth separates the dated records; it does not represent terrain or plant height. Current parcel outlines are shown on every image.</p>
-  <script type="application/json" data-archive-data is:inline set:html={JSON.stringify({parcels,initial:initial.bbl}).replace(/</g,"\\u003c")}/>
+  <script type="application/json" data-archive-data is:inline set:html={JSON.stringify({parcels,initial:initial.bbl,streetModelsUrl:url("data/final-atlas/street-models.json")}).replace(/</g,"\\u003c")}/>
 </section>
 <script>import "@scripts/atlas-time-archive";</script>
 <style>
@@ -60,8 +72,8 @@ const years = ["1996","2018","2022"];
   .archive-topline{display:flex;align-items:baseline;justify-content:space-between;gap:1rem 2rem;flex-wrap:wrap}
   .archive-place{display:flex;gap:.5rem 1.2rem;flex-wrap:wrap;align-items:baseline;margin:0;font-size:1.25rem;line-height:1.2}
   .archive-place-note{font-size:1rem;color:var(--archive-muted)}
-  .archive-modes{display:flex;gap:.35rem}
-  .archive-modes button,.archive-reset{border:1px solid #94a587;background:#f3f3e9;color:var(--archive-ink);border-radius:0;padding:.48rem .85rem;font:1rem/1.2 "Times New Roman",Times,serif;min-height:44px;cursor:pointer}
+  .archive-modes{display:flex;gap:.35rem;flex-wrap:wrap}
+  .archive-modes button,.archive-reset,.archive-zoom button{border:1px solid #94a587;background:#f3f3e9;color:var(--archive-ink);border-radius:0;padding:.48rem .85rem;font:1rem/1.2 "Times New Roman",Times,serif;min-height:44px;cursor:pointer}
   .archive-modes button[aria-pressed="true"]{background:#334f3b;border-color:#334f3b;color:#f5f4e9}
   .archive-modes button:disabled{opacity:.5;cursor:default}
   .archive-stage{height:var(--archive-stage-height,clamp(24rem,48vw,38rem));position:relative;container-type:size;overflow:hidden;background:radial-gradient(ellipse at 48% 56%,#d8e1cc 0%,#e9edde 48%,#f2f3e9 85%);margin-block:1rem 0;isolation:isolate}
@@ -76,10 +88,19 @@ const years = ["1996","2018","2022"];
   .archive-image-scale{position:absolute;bottom:-1.8rem;left:0;width:11.111111%;color:var(--archive-muted);font-size:.9rem;white-space:nowrap}
   .archive-image-scale span{display:block;width:100%;height:.4rem;border-bottom:1px solid currentColor;border-inline:1px solid currentColor;margin-bottom:.2rem}
   .archive-stage-guide{position:static;text-align:center;font-size:1rem;line-height:1.25;color:var(--archive-muted);margin:.75rem 0 1rem!important;min-height:1.25em}
-  .archive-reset{position:absolute;right:1rem;top:1rem;background:rgba(243,243,233,.94);font-size:.95rem}
-  .archive-reset[hidden]{display:none}
-  .time-archive.is-webgl[data-mode="layers"] .archive-canvas{opacity:1;visibility:visible}
-  .time-archive.is-webgl[data-mode="layers"] .archive-single{opacity:0;visibility:hidden;pointer-events:none}
+  .archive-view-tools{position:absolute;right:1rem;top:1rem;display:flex;align-items:center;gap:.4rem}
+  .archive-reset{background:rgba(243,243,233,.94);font-size:.95rem}
+  .archive-zoom{display:flex;gap:.25rem}
+  .archive-zoom button{padding:.4rem .65rem;background:rgba(243,243,233,.94);font-size:1.25rem;min-width:2.5rem}
+  .archive-reset[hidden],.archive-zoom[hidden],.archive-model-note[hidden],.archive-model-key[hidden],.archive-model-north[hidden]{display:none}
+  .archive-model-key{position:absolute;left:1rem;bottom:1rem;display:flex;gap:.6rem;align-items:center;color:#304b36;font-size:.95rem;background:rgba(245,246,236,.90);padding:.35rem .65rem}
+  .archive-model-north{position:absolute;padding:.15rem .3rem;font-size:1rem;line-height:1;background:rgba(245,246,236,.88);color:#304b36;pointer-events:none}.archive-model-swatch{width:1rem;height:1rem;border:1px solid #3a653e;background:rgba(188,211,154,.35)}
+  .archive-model-note{font-size:1rem;line-height:1.35;color:#52634f;padding:.2rem 0 1rem}
+  .archive-model-note p{margin:.3rem 0!important}
+  .archive-model-selection{color:#2d4e35}.archive-model-note a{display:inline-block;font-size:.95rem;text-underline-offset:.2em;margin-top:.3rem}
+  .time-archive[data-mode="street"] .archive-stage{background:radial-gradient(ellipse at 45% 43%,#eef1e5 0%,#dde6d1 58%,#d5dfca 100%)}
+  .time-archive.is-webgl[data-mode="layers"] .archive-canvas,.time-archive.is-webgl.is-street-ready[data-mode="street"] .archive-canvas{opacity:1;visibility:visible}
+  .time-archive.is-webgl[data-mode="layers"] .archive-single,.time-archive.is-webgl.is-street-ready[data-mode="street"] .archive-single{opacity:0;visibility:hidden;pointer-events:none}
   .time-archive.is-webgl[data-mode="layers"] .archive-plane-labels{visibility:visible}
   .archive-years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #aeba9e}
   .archive-years button{font-family:inherit;border:0;border-top:1px solid #aeba9e;padding:.9rem .9rem 1rem;background:transparent;color:var(--archive-ink);cursor:pointer;text-align:left;min-width:0;min-height:70px}
@@ -95,7 +116,7 @@ const years = ["1996","2018","2022"];
   .archive-record a{text-underline-offset:.25em}
   .archive-caption{font-size:.98rem!important;line-height:1.4;max-width:73rem;color:var(--archive-muted);margin:1.1rem 0 0!important}
   .time-archive :focus-visible{outline:2px solid #84583f;outline-offset:4px}
-  @media(max-width:700px){.archive-stage{height:var(--archive-stage-height,clamp(26rem,115vw,34rem))}.archive-topline{gap:.8rem}.archive-place{font-size:1.15rem}.archive-modes{margin-left:auto}.archive-modes button{padding:.45rem .7rem}.archive-bottomline{grid-template-columns:minmax(0,1fr);gap:1rem}.archive-record{justify-content:flex-start}.archive-years button{padding:.8rem .6rem}.archive-year{font-size:1.6rem}.archive-years [data-archive-condition]{font-size:.95rem}.archive-caption{font-size:.95rem!important}.archive-stage-guide{font-size:.95rem;left:.7rem;right:.7rem}.archive-single{width:min(88cqw,calc(100cqh - 5rem))}}
+  @media(max-width:700px){.archive-stage{height:var(--archive-stage-height,clamp(26rem,115vw,34rem))}.archive-topline{gap:.8rem}.archive-place{font-size:1.15rem}.archive-modes{margin-left:auto;justify-content:flex-end}.archive-modes button{padding:.45rem .7rem}.archive-bottomline{grid-template-columns:minmax(0,1fr);gap:1rem}.archive-record{justify-content:flex-start}.archive-years button{padding:.8rem .6rem}.archive-year{font-size:1.6rem}.archive-years [data-archive-condition]{font-size:.95rem}.archive-caption{font-size:.95rem!important}.archive-stage-guide{font-size:.95rem;left:.7rem;right:.7rem}.archive-view-tools{right:.6rem;top:.6rem}.archive-model-key{left:.6rem;bottom:.6rem;font-size:.88rem}.archive-model-note{font-size:.95rem}.archive-single{width:min(88cqw,calc(100cqh - 5rem))}}
   @media(prefers-reduced-motion:reduce){.archive-canvas,.archive-single{transition:none}}
   @media print{.archive-canvas,.archive-modes,.archive-reset{display:none!important}.archive-single{visibility:visible!important;opacity:1!important}.archive-stage{height:22rem}.archive-chooser select{display:none}}
 </style>

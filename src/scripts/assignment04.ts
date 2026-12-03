@@ -297,7 +297,7 @@ if (root) {
       element("city-key").hidden = scale !== "city";
       element("study-key").hidden = scale !== "study";
       element("caption-place").textContent = scale === "city" ? "New York City" : "East New York";
-      element("caption-detail").textContent = scale === "city" ? "24,213 mapped vacant lots - 26v2" : "14 sampled lots - 2022 spectral vegetation response";
+      element("caption-detail").textContent = scale === "city" ? `${manifest.counts.city_mapped} mapped vacant lots - 26v2` : "14 sampled lots - 2022 spectral vegetation response";
       document.querySelectorAll<HTMLButtonElement>("[data-scale]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.scale === scale)));
       document.querySelectorAll<HTMLButtonElement>("[data-borough]").forEach((button) => button.setAttribute("aria-pressed", "false"));
       if (state.ready) {

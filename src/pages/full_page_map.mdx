@@ -13,17 +13,17 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
     style="top: var(--header-h); height: calc(100vh - var(--header-h));"
   >
     <aside slot="top-left" class="map-note">
-      <p class="map-note-kicker">vacant land - citywide context and one field study</p>
+      <p class="map-note-kicker">vacant land - citywide context and one local study</p>
       <h1>the temporary forest</h1>
       <p>
-        PLUTO 26v2 records 24,663 vacant tax lots. This map locates 24,213;
-        the others have missing or empty boundaries.
+        PLUTO 26v2 records 24663 vacant tax lots. This map locates 24240;
+        423 records have no source boundary.
         The warm East New York window is my pilot - 254 lots were screened,
         and 14 received a deeper historical and vegetation reading.
       </p>
       <div class="map-view-switch" aria-label="Choose map scale">
         <button type="button" data-map-view="city" aria-pressed="true">New York City</button>
-        <button type="button" data-map-view="study" aria-pressed="false">field study</button>
+        <button type="button" data-map-view="study" aria-pressed="false">local study</button>
       </div>
       <p class="map-note-hint">
         Switch scales, then click one of the 14 dark-outlined parcels to read
@@ -49,7 +49,7 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
         <div class="key-scale-labels"><span>under 20%</span><span>20-50%</span><span>50-80%</span><span>80% or more</span></div>
         <p class="key-label">outline - vacancy history</p>
         <div class="key-row"><i class="key-line old"></i><span>open in 1996 and 2018</span></div>
-        <div class="key-row"><i class="key-line recent"></i><span>built in 1996, open in 2018</span></div>
+        <div class="key-row"><i class="key-line recent"></i><span>building visible in 1996, open ground in 2018</span></div>
       </div>
     </details>
   </FullPageMap>
