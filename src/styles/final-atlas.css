@@ -83,3 +83,8 @@ html{scroll-behavior:smooth;scroll-padding-top:6rem}
 .atlas-closing-reading{max-width:58rem;font-size:clamp(1.2rem,2vw,1.55rem);line-height:1.45;margin:2.5rem 0}
 
 @media(min-width:701px){.atlas-entry-viewer .time-archive[data-mode="street"]{--archive-stage-height:clamp(30rem,72svh,54rem)}}
+
+/* The measured archive follows the botanical opening. */
+.atlas-entry{padding-top:3.2rem}
+.atlas-entry-masthead h2{font-size:clamp(2.2rem,3.6vw,3.5rem);font-weight:400;letter-spacing:-.035em;line-height:1.1}
+.atlas-entry-masthead .atlas-entry-deck{font-size:1.12rem;color:var(--atlas-muted)}

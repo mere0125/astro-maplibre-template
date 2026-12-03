@@ -1,0 +1,12 @@
+Botanical assets for an artistic opening illustration.
+Source: Poly Haven. License: CC0-1.0.
+https://polyhaven.com/license
+
+Fern 02 - Rico Cilliers (modeling), Rob Tuytel (scanning)
+https://polyhaven.com/a/fern_02
+Grass Bermuda 01 - Rico Cilliers (modeling)
+https://polyhaven.com/a/grass_bermuda_01
+
+These models illustrate a natural atmosphere. They are not measured tree
+heights, confirmed species or counted plants at the study sites.
+Original official asset files and textures retained, with hashes in asset-credits.json.

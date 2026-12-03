@@ -31,4 +31,6 @@ if ("IntersectionObserver" in window) {
   });
  },{rootMargin:"-10% 0px -55% 0px",threshold:[0,.1,.3]});
  links.forEach(link=>{const section=document.getElementById(link.hash.slice(1));if(section)observer.observe(section)});
+ const opening=document.getElementById("opening");
+ if(opening)observer.observe(opening);
 }

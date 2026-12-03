@@ -68,3 +68,21 @@ No facade detail, tree height, terrain or solar exposure is reconstructed.
 Lighting, material colour and the base thickness are presentation choices.
 The source snapshot and the preparation scripts can be downloaded from
 Sources. These additions also used Codex coding and design assistance.
+
+Botanical opening illustration
+The opening uses sampled pixel centres above NDVI 0.20 within a real
+parcel boundary as spatial cues for an artistic garden. This sampling
+uses strictly interior pixel centres; it is separate from the original
+ALL_TOUCHED measurement denominator. All original parcel percentages,
+city records and building-height values remain unchanged.
+
+Plant forms, height, abundance, species, materials, wind and lighting are
+illustrative. This is not a botanical survey or a reconstruction of the
+site's actual plants. The photographic archive and measured figures
+remain separately accessible below the opening.
+
+Botanical library models are Poly Haven CC0 Fern 02 and Grass Bermuda 01.
+Rico Cilliers created the models; Rob Tuytel supplied fern scanning.
+Original source URLs, hashes and license are retained in the asset
+credits. No Poly Haven preview renders are republished. Codex assisted
+with the opening's implementation, composition and procedural details.
