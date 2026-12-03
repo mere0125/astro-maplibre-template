@@ -1,0 +1,101 @@
+---
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { url } from "@lib/utils";
+type ArchiveParcel = {
+  bbl: string; address: string; condition_1996: string; condition_2018: string;
+  veg_pct: number; history_label: string; images: Record<string, string>;
+};
+const layer = JSON.parse(await readFile(resolve("public/data/assignment04/parcels.geojson"), "utf8")) as { features: { properties: Omit<ArchiveParcel,"images"> }[] };
+const manifest = JSON.parse(await readFile(resolve("public/data/assignment04/manifest.json"), "utf8")) as { images: Record<string, Record<string,string>>; image_display: {context_side_feet:number} };
+const titleCase = (text: string) => text.toLowerCase().replace(/\b[a-z]/g, letter=>letter.toUpperCase());
+const parcels = layer.features.map(({properties:p})=>({
+  ...p, address:titleCase(p.address),
+  images:{"1996":url(manifest.images[p.bbl]["1996"]),"2018":url(manifest.images[p.bbl]["2018"]),"2022":url(manifest.images[p.bbl]["2022_rgb"])}
+})).sort((a,b)=>a.address.localeCompare(b.address));
+const initial = parcels.find(p=>p.bbl==="3037750150") ?? parcels[0];
+const years = ["1996","2018","2022"];
+---
+<section class="time-archive" id="time-archive" data-time-archive aria-labelledby="archive-address">
+  <div class="archive-topline">
+    <p class="archive-place"><span data-archive-address id="archive-address">{initial.address}</span><span class="archive-place-note">East New York</span></p>
+    <div class="archive-modes" aria-label="Photographic archive view">
+      <button type="button" data-archive-mode="layers" aria-pressed="true">Time layers</button>
+      <button type="button" data-archive-mode="single" aria-pressed="false">Single image</button>
+    </div>
+  </div>
+  <div class="archive-stage" data-archive-stage>
+    <div class="archive-single" data-archive-single>
+      <img data-archive-image src={initial.images["2022"]} width="512" height="512" alt={"2022 aerial photograph of "+initial.address+", with the current parcel outlined."} fetchpriority="high" decoding="async"/>
+      <div class="archive-image-scale" aria-label="Approximately 50 feet"><span></span>≈ 50 ft</div>
+    </div>
+    <div class="archive-canvas" data-archive-canvas aria-hidden="true"></div>
+    <div class="archive-plane-labels" aria-hidden="true">{years.map(year=><span data-archive-plane-label={year}>{year}</span>)}</div>
+    <button class="archive-reset" data-archive-reset type="button" hidden>Reset the view</button>
+  </div>
+  <p class="archive-stage-guide" data-archive-guide>Three photographs of the same ground. Choose a year to look closely.</p>
+  <div class="archive-years" aria-label="Choose a dated photograph">
+    {years.map(year=><button type="button" data-archive-year={year} aria-pressed={year==="2022"}>
+      <span class="archive-year">{year}</span>
+      <span data-archive-condition={year}>{year==="1996"?initial.condition_1996:year==="2018"?initial.condition_2018:initial.veg_pct.toFixed(1)+"% above NDVI 0.20"}</span>
+    </button>)}
+  </div>
+  <div class="archive-bottomline">
+    <label class="archive-chooser" for="archive-parcel">Read another lot
+      <select id="archive-parcel" data-archive-select>
+        {parcels.map(parcel=><option value={parcel.bbl} selected={parcel.bbl===initial.bbl}>{parcel.address} - {parcel.bbl}</option>)}
+      </select>
+    </label>
+    <div class="archive-record">
+      <p>2026 MapPLUTO 26v2 - Vacant Land</p>
+      <a href={url("assignment_04/")+"?parcel="+initial.bbl} data-archive-evidence data-archive-evidence-base={url("assignment_04/")}>Locate this lot and its evidence</a>
+    </div>
+  </div>
+  <p class="archive-caption" aria-live="polite" data-archive-caption>NYC aerial photographs from 1996 and 2018, and USDA NAIP imagery from 2022. All show the same approximately {manifest.image_display.context_side_feet}-foot square. Depth separates the dated records; it does not represent terrain or plant height. Current parcel outlines are shown on every image.</p>
+  <script type="application/json" data-archive-data is:inline set:html={JSON.stringify({parcels,initial:initial.bbl}).replace(/</g,"\\u003c")}/>
+</section>
+<script>import "@scripts/atlas-time-archive";</script>
+<style>
+  .time-archive{--archive-ink:#263f31;--archive-muted:#52634f;--archive-paper:#eff1e6;color:var(--archive-ink);font-family:"Times New Roman",Times,serif;min-width:0}
+  .archive-topline{display:flex;align-items:baseline;justify-content:space-between;gap:1rem 2rem;flex-wrap:wrap}
+  .archive-place{display:flex;gap:.5rem 1.2rem;flex-wrap:wrap;align-items:baseline;margin:0;font-size:1.25rem;line-height:1.2}
+  .archive-place-note{font-size:1rem;color:var(--archive-muted)}
+  .archive-modes{display:flex;gap:.35rem}
+  .archive-modes button,.archive-reset{border:1px solid #94a587;background:#f3f3e9;color:var(--archive-ink);border-radius:0;padding:.48rem .85rem;font:1rem/1.2 "Times New Roman",Times,serif;min-height:44px;cursor:pointer}
+  .archive-modes button[aria-pressed="true"]{background:#334f3b;border-color:#334f3b;color:#f5f4e9}
+  .archive-modes button:disabled{opacity:.5;cursor:default}
+  .archive-stage{height:var(--archive-stage-height,clamp(24rem,48vw,38rem));position:relative;container-type:size;overflow:hidden;background:radial-gradient(ellipse at 48% 56%,#d8e1cc 0%,#e9edde 48%,#f2f3e9 85%);margin-block:1rem 0;isolation:isolate}
+  .archive-stage::after{content:"";position:absolute;bottom:10%;left:15%;right:15%;height:11%;background:radial-gradient(ellipse,rgba(59,83,48,.10),transparent 70%);pointer-events:none;z-index:-1;filter:blur(10px)}
+  .archive-canvas{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s}
+  .archive-canvas :global(canvas){display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+  .archive-canvas :global(canvas:active){cursor:grabbing}
+  .archive-plane-labels{position:absolute;inset:0;pointer-events:none;visibility:hidden}
+  .archive-plane-labels span{position:absolute;display:block;padding:.2rem .45rem;background:rgba(244,245,235,.93);border:1px solid #a8b59a;color:#2d4835;font-size:1rem;line-height:1.1;box-shadow:0 2px 8px rgba(35,55,31,.08);white-space:nowrap}
+  .archive-single{position:absolute;width:min(88cqw,calc(100cqh - 5rem),36rem);aspect-ratio:1;left:50%;top:49%;transform:translate(-50%,-50%);transition:opacity .3s;opacity:1}
+  .archive-single img{display:block;width:100%;height:100%;object-fit:contain;border:1px solid #8e9e82}
+  .archive-image-scale{position:absolute;bottom:-1.8rem;left:0;width:11.111111%;color:var(--archive-muted);font-size:.9rem;white-space:nowrap}
+  .archive-image-scale span{display:block;width:100%;height:.4rem;border-bottom:1px solid currentColor;border-inline:1px solid currentColor;margin-bottom:.2rem}
+  .archive-stage-guide{position:static;text-align:center;font-size:1rem;line-height:1.25;color:var(--archive-muted);margin:.75rem 0 1rem!important;min-height:1.25em}
+  .archive-reset{position:absolute;right:1rem;top:1rem;background:rgba(243,243,233,.94);font-size:.95rem}
+  .archive-reset[hidden]{display:none}
+  .time-archive.is-webgl[data-mode="layers"] .archive-canvas{opacity:1;visibility:visible}
+  .time-archive.is-webgl[data-mode="layers"] .archive-single{opacity:0;visibility:hidden;pointer-events:none}
+  .time-archive.is-webgl[data-mode="layers"] .archive-plane-labels{visibility:visible}
+  .archive-years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #aeba9e}
+  .archive-years button{font-family:inherit;border:0;border-top:1px solid #aeba9e;padding:.9rem .9rem 1rem;background:transparent;color:var(--archive-ink);cursor:pointer;text-align:left;min-width:0;min-height:70px}
+  .archive-years button+button{border-left:1px solid #b9c5ac}
+  .archive-years button[aria-pressed="true"]{background:#dce5d1;border-top-color:#35583f;box-shadow:inset 0 2px #35583f}
+  .archive-year{display:block;font-size:1.8rem;line-height:1.1;font-variant-numeric:tabular-nums}
+  .archive-years [data-archive-condition]{display:block;font-size:1rem;line-height:1.25;margin-top:.35rem}
+  .archive-bottomline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:1.5rem 3rem;padding-top:1.3rem}
+  .archive-chooser{font-size:1rem;display:block;max-width:35rem}
+  .archive-chooser select{font-family:inherit;font-size:1rem;color:var(--archive-ink);display:block;width:100%;max-width:100%;border:1px solid #94a587;border-radius:0;background:#f3f3e9;padding:.6rem 2.7rem .6rem .65rem;margin-top:.4rem;min-height:44px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#566e4e 50%),linear-gradient(135deg,#566e4e 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 14px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+  .archive-record{font-size:1rem;line-height:1.35;display:flex;align-items:baseline;gap:.4rem 1.5rem;flex-wrap:wrap;justify-content:flex-end}
+  .archive-record p{margin:0!important;color:var(--archive-muted)}
+  .archive-record a{text-underline-offset:.25em}
+  .archive-caption{font-size:.98rem!important;line-height:1.4;max-width:73rem;color:var(--archive-muted);margin:1.1rem 0 0!important}
+  .time-archive :focus-visible{outline:2px solid #84583f;outline-offset:4px}
+  @media(max-width:700px){.archive-stage{height:var(--archive-stage-height,clamp(26rem,115vw,34rem))}.archive-topline{gap:.8rem}.archive-place{font-size:1.15rem}.archive-modes{margin-left:auto}.archive-modes button{padding:.45rem .7rem}.archive-bottomline{grid-template-columns:minmax(0,1fr);gap:1rem}.archive-record{justify-content:flex-start}.archive-years button{padding:.8rem .6rem}.archive-year{font-size:1.6rem}.archive-years [data-archive-condition]{font-size:.95rem}.archive-caption{font-size:.95rem!important}.archive-stage-guide{font-size:.95rem;left:.7rem;right:.7rem}.archive-single{width:min(88cqw,calc(100cqh - 5rem))}}
+  @media(prefers-reduced-motion:reduce){.archive-canvas,.archive-single{transition:none}}
+  @media print{.archive-canvas,.archive-modes,.archive-reset{display:none!important}.archive-single{visibility:visible!important;opacity:1!important}.archive-stage{height:22rem}.archive-chooser select{display:none}}
+</style>

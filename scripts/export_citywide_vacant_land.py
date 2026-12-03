@@ -6,10 +6,12 @@ this build is the `nyc_pluto.parquet` file distributed by the open-source
 `nycpluto` package, which reproduces NYC Department of City Planning's 26v2
 release and preserves the MapPLUTO lot polygons.
 
-Only tax lots with PLUTO LandUse code 11 (Vacant Land) and nonempty geometry
-are mapped. The 24,663 administrative records include 423 null and 27 empty
-geometries, leaving 24,213 mapped features. The East New York screening set
-is read directly from the original matched 254-lot GIS layer rather than
+All tax lots with PLUTO LandUse code 11 (Vacant Land) are retained in the
+source GeoJSON, including records without usable geometry. The 24,663
+administrative records include 423 null and 27 empty geometries, leaving
+24,213 mapped features. prepare_assignment04_data.py applies that mapping
+filter while retaining the full administrative denominator. The East New
+York screening set is read directly from the original matched 254-lot GIS layer rather than
 reconstructed from its bounding rectangle.
 The fourteen parcels with historical and NDVI evidence are exported by the
 separate `export_temporary_forest_web_data.py` script.
@@ -18,6 +20,7 @@ separate `export_temporary_forest_web_data.py` script.
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import geopandas as gpd
@@ -46,12 +49,29 @@ BOROUGH_NAMES = {
 
 
 def write_geojson(frame: gpd.GeoDataFrame, destination: Path) -> None:
+    # OGR may serialize an empty polygon as JSON null. Preserve the difference
+    # between a source null geometry and an explicitly empty geometry so the
+    # downstream denominator/exclusion checks can be reproduced.
+    empty_shapes = [
+        ({"type": geometry.geom_type,
+          "geometries" if geometry.geom_type == "GeometryCollection" else "coordinates": []}
+         if geometry is not None and geometry.is_empty else None)
+        for geometry in frame.geometry
+    ]
     frame.to_file(
         destination,
         driver="GeoJSON",
         engine="pyogrio",
         coordinate_precision=6,
     )
+    if any(shape is not None for shape in empty_shapes):
+        payload = json.loads(destination.read_text(encoding="utf-8"))
+        if len(payload["features"]) != len(empty_shapes):
+            raise ValueError("GeoJSON export changed the administrative record count")
+        for feature, empty_shape in zip(payload["features"], empty_shapes):
+            if empty_shape is not None:
+                feature["geometry"] = empty_shape
+        destination.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
 
 
 def main() -> None:
@@ -73,7 +93,10 @@ def main() -> None:
 
     # A two-foot simplification is below the line weight at citywide web-map
     # scale, while reducing the download from the full tax-lot geometry.
-    citywide = lots.loc[lots.geometry.notna() & ~lots.geometry.is_empty].copy()
+    # This file is the retained administrative source, not just its map layer.
+    # Downstream preparation explicitly counts null/empty exclusions before
+    # exporting the mappable subset.
+    citywide = lots.copy()
     citywide["geometry"] = citywide.geometry.simplify(2, preserve_topology=True)
     citywide = citywide.to_crs(4326)
 
@@ -99,7 +122,8 @@ def main() -> None:
     write_geojson(screened, OUT_DIR / "east_new_york_screening_lots.geojson")
     write_geojson(window, OUT_DIR / "east_new_york_study_window.geojson")
 
-    print(f"Citywide administrative records: {len(lots):,}; mapped features: {len(citywide):,}")
+    mapped_count = int((citywide.geometry.notna() & ~citywide.geometry.is_empty).sum())
+    print(f"Citywide administrative records: {len(lots):,}; mapped features: {mapped_count:,}")
     print(f"East New York screening set: {len(screened):,}")
 
 

@@ -3,15 +3,12 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { url } from "@lib/utils";
 import AtlasResponsePlot from "@components/AtlasResponsePlot.astro";
-import AtlasParcelScene from "@components/AtlasParcelScene.astro";
+import AtlasTimeArchive from "@components/AtlasTimeArchive.astro";
+import AtlasLotPair from "@components/AtlasLotPair.astro";
 import AtlasThresholdCheck from "@components/AtlasThresholdCheck.astro";
 import "../styles/final-atlas.css";
 const manifest = JSON.parse(await readFile(resolve("public/data/assignment04/manifest.json"), "utf8"));
 const imagePath = (id: string, year: string) => url("images/assignment04/" + id + "_" + year + ".webp");
-const lots = [
- {id:"3037250012",address:"492 Glenmore Avenue",value:"92.3%",alt:"Green vegetation within the current outline of 492 Glenmore Avenue in the 2022 aerial image."},
- {id:"3040630052",address:"943 Dumont Avenue",value:"0.3%",alt:"A mostly gray surface within the current outline of 943 Dumont Avenue in the 2022 aerial image."}
-];
 const histories = [
  {a:"Open ground",b:"Open ground",n:8,use:true},
  {a:"Building visible",b:"Open ground",n:6,use:true},
@@ -20,8 +17,8 @@ const histories = [
  {a:"Unresolved at one or both dates",b:"",n:14,use:false}
 ];
 const chapters = [
- {id:"the-city",label:"The city"},{id:"two-dates",label:"Two dates"},{id:"vegetation",label:"Vegetation"},
- {id:"parcels",label:"The parcels"},{id:"reflection",label:"My reflection"},{id:"sources",label:"Sources"}
+ {id:"archive",label:"Archive"},{id:"the-city",label:"City"},{id:"two-dates",label:"Records"},
+ {id:"vegetation",label:"Vegetation"},{id:"comparison",label:"Compare"},{id:"sources",label:"Sources"}
 ];
 ---
 <!doctype html>
@@ -41,36 +38,27 @@ const chapters = [
  <span class="atlas-reading-progress" aria-hidden="true"></span>
 </header>
 <main id="atlas-main">
- <section class="atlas-hero atlas-width" aria-labelledby="atlas-title">
-  <div class="atlas-intro">
-   <p class="atlas-kicker">New York City, with a close reading of East New York</p>
-   <h1 id="atlas-title">The Temporary<br/>Forest</h1>
-   <p class="atlas-deck">Vacant land, viewed over time.</p>
-   <p class="atlas-opening">A parcel can be recorded as vacant while its surface holds a very particular history. This atlas follows those histories through aerial photographs and the vegetation signals within fourteen lots.</p>
-   <p class="atlas-byline">Mere Cui <span>2026</span></p>
-   <a class="atlas-text-link" href="#the-city">Begin with the city</a>
+ <section class="atlas-entry" id="archive" aria-labelledby="atlas-title">
+  <div class="atlas-entry-masthead atlas-width">
+   <p class="atlas-kicker">New York City - East New York</p>
+   <h1 id="atlas-title">The Temporary Forest</h1>
+   <p class="atlas-entry-deck">Vacant land through three aerial dates.</p>
+   <p class="atlas-entry-byline">An image-based atlas by Mere Cui - 2026</p>
   </div>
-  <figure class="atlas-pair">
-   <div class="atlas-pair-grid">{lots.map(lot=><a class="atlas-pair-lot" href={url("assignment_04/")+"?parcel="+lot.id} aria-label={"Explore the dated evidence for "+lot.address}>
-    <img src={imagePath(lot.id,"2022")} alt={lot.alt} width="512" height="512" fetchpriority="high" decoding="async"/>
-    <span class="atlas-pair-label"><span>{lot.address}</span><strong>{lot.value}</strong></span>
-   </a>)}</div>
-   <figcaption>Two 2022 aerial views at a shared ground scale. Percentages measure the share of valid pixels above NDVI 0.20 inside each current parcel.</figcaption>
-  </figure>
-  <p class="atlas-hero-note">Both lots look open in the 1996 and 2018 photographs. Both are coded vacant in the 2026 record. Their 2022 surfaces are strikingly different.</p>
-  <span class="atlas-hero-date" aria-hidden="true">1996 — 2018 — 2022 — 2026</span>
+  <div class="atlas-entry-viewer atlas-width"><AtlasTimeArchive/></div>
+  <div class="atlas-entry-caption atlas-width"><p>Follow one parcel through the photographs, then read its place in the citywide record.</p><a class="atlas-text-link" href="#the-city">Continue to the city</a></div>
  </section>
 
  <section class="atlas-city-section" id="the-city" aria-labelledby="city-title"><div class="atlas-width">
-  <div class="atlas-section-heading"><p class="atlas-kicker">The city</p><h2 id="city-title">A category on the map.<br/>Many conditions on the ground.</h2></div>
+  <div class="atlas-section-heading"><p class="atlas-kicker">MapPLUTO 26v2 - August 2026 snapshot</p><h2 id="city-title">Vacant land in five boroughs.</h2></div>
   <div class="atlas-city-grid">
    <figure class="atlas-locator"><a href={url("assignment_04/")} aria-label="Open the interactive citywide vacant-lot map"><img src={url("images/final-atlas/city-locator.webp")} width="1500" height="1200" loading="lazy" alt="Vacant tax-lot locations across the five boroughs, with the East New York study window outlined."/></a>
     <figcaption>One point per mappable vacant lot in MapPLUTO 26v2. The outlined window locates East New York. Borough outlines derive from NYC Planning's 2020 Neighborhood Tabulation Areas. Grid north and a five-mile scale are shown.</figcaption>
    </figure>
    <div class="atlas-city-copy">
-    <p>NYC Planning uses land-use code 11 for Vacant Land. The label describes an administrative land-use category. It leaves the vegetation, maintenance and visible condition of a lot to be investigated.</p>
+    <p>The retained MapPLUTO 26v2 snapshot uses land-use code 11 for Vacant Land. This is a fixed administrative record, not a live inventory. It leaves the vegetation, maintenance and visible condition of a lot to be investigated.</p>
     <dl class="atlas-counts">
-     <div><dt>{manifest.counts.city_records}</dt><dd>vacant-land records across the five boroughs</dd></div>
+     <div><dt>{manifest.counts.city_records}</dt><dd>vacant-land records in the retained five-borough export</dd></div>
      <div><dt>{manifest.counts.city_mapped}</dt><dd>with a usable map geometry</dd></div>
      <div><dt>{manifest.counts.screening}</dt><dd>matched parcels in the East New York study window</dd></div>
     </dl>
@@ -82,8 +70,8 @@ const chapters = [
 
  <section class="atlas-history-section atlas-width" id="two-dates" aria-labelledby="history-title">
   <div class="atlas-history-intro">
-   <div><p class="atlas-kicker">Two earlier dates</p><h2 id="history-title">A building,<br/>then open ground.</h2></div>
-   <div class="atlas-history-copy"><p>I compared the 36 largest matched lots in the study window with NYC's 1996 and 2018 aerial photographs. At 743 Blake Avenue, a building is visible in the first image and open ground in the second.</p><p>The photographs bound a period of change. They do not give an exact demolition date or establish what happened throughout the intervening years.</p></div>
+   <div><p class="atlas-kicker">Two earlier dates</p><h2 id="history-title">743 Blake Avenue</h2></div>
+   <div class="atlas-history-copy"><p>The study compares 36 of the largest matched lots in the window with NYC's 1996 and 2018 aerial photographs. At 743 Blake Avenue, a building is visible in the first image and open ground in the second.</p><p>The photographs bound a period of change. They do not give an exact demolition date or establish what happened throughout the intervening years.</p></div>
   </div>
   <div class="atlas-history-grid">
    <figure class="atlas-time-figure">
@@ -94,7 +82,7 @@ const chapters = [
      <span class="atlas-wipe-edge" aria-hidden="true"><span>drag</span></span>
      <input class="atlas-wipe-input" type="range" min="0" max="100" value="50" aria-label="Reveal the 1996 photograph over the 2018 photograph of 743 Blake Avenue" aria-valuetext="1996 image covers 50 percent of the frame"/>
     </div>
-    <figcaption><strong>743 Blake Avenue</strong> - drag across the photographs, or use arrow keys while the slider is focused. Identical 450-foot ground contexts; current tax-lot boundaries appear on both archival images.</figcaption>
+    <figcaption><strong>743 Blake Avenue</strong> - drag across the photographs, or use arrow keys while the slider is focused. Matched approximately 450-foot ground contexts; current tax-lot boundaries appear on both archival images.</figcaption>
    </figure>
    <div class="atlas-history-count">
     <table><caption>The 36 readings</caption><thead><tr><th scope="col">1996</th><th scope="col">2018</th><th scope="col">Lots</th></tr></thead>
@@ -108,7 +96,7 @@ const chapters = [
 
  <section class="atlas-vegetation-section" id="vegetation" aria-labelledby="vegetation-title"><div class="atlas-width">
   <div class="atlas-vegetation-intro">
-   <div><p class="atlas-kicker">The 2022 surface</p><h2 id="vegetation-title">Earlier open ground<br/>wasn't consistently greener.</h2></div>
+   <div><p class="atlas-kicker">The 2022 surface</p><h2 id="vegetation-title">Vegetation in the fourteen lots</h2></div>
    <div><p>At an NDVI cutoff of 0.20, the two groups have almost identical median responses: <strong>63.1%</strong> and <strong>63.6%</strong>. Within each group, individual lots vary widely. That similarity also depends on the cutoff, as the threshold check below shows.</p><p>This small sample does not support a simple story in which earlier open ground is necessarily greener. The dates leave room for clearing, maintenance and regrowth that the available evidence cannot reconstruct.</p></div>
   </div>
   <div class="atlas-plot-wrap"><AtlasResponsePlot/></div>
@@ -120,31 +108,25 @@ const chapters = [
   <AtlasThresholdCheck/>
  </div></section>
 
- <section class="atlas-parcels-section atlas-width" id="parcels" aria-labelledby="parcels-title">
-  <div class="atlas-section-heading atlas-collection-heading"><div><p class="atlas-kicker">The parcels</p><h2 id="parcels-title">Fourteen pieces<br/>of open ground.</h2></div><p>Look at the lots together, then choose one to read its evidence. Their actual shapes and aerial surfaces remain visible at a shared ground scale.</p></div>
-  <AtlasParcelScene/>
-  <p class="atlas-collection-footer"><a class="atlas-text-link" href={url("assignment_04/#surfaces")}>Open the full map and photographic archive</a><a class="atlas-text-link" href={url("data/assignment04/field_register.csv")} download>Download the fourteen-lot register</a></p>
+ <section class="atlas-comparison-section atlas-width" id="comparison" aria-labelledby="comparison-title">
+  <span id="parcels" class="atlas-anchor-alias" aria-hidden="true"></span>
+  <span id="reflection" class="atlas-anchor-alias" aria-hidden="true"></span>
+  <div class="atlas-section-heading atlas-comparison-heading">
+   <div><p class="atlas-kicker">A closer reading</p><h2 id="comparison-title">Read two lots together.</h2></div>
+   <p>Start with a shared history, or put a different history beside it. Keep the photograph year synchronized and look at the surfaces for yourself.</p>
+  </div>
+  <AtlasLotPair/>
+  <p class="atlas-comparison-links"><a class="atlas-text-link" href={url("assignment_04/#surfaces")}>Open the photographic map</a><a class="atlas-text-link" href={url("data/assignment04/field_register.csv")} download>Download the fourteen-lot register</a></p>
  </section>
 
- <section class="atlas-reflection-section" id="reflection" aria-labelledby="reflection-title"><div class="atlas-width atlas-reflection-grid">
-  <div><p class="atlas-kicker">My reflection</p><h2 id="reflection-title">What I can<br/>call a forest.</h2></div>
-  <div class="atlas-reflection-copy">
-   <p class="atlas-reflection-lead">I began with the idea that land left open might gradually become forest. The imagery made that story less certain.</p>
-   <p>Two lots can share the same visible conditions at two earlier dates and still have very different later surfaces. Recognizing those differences is a first step toward taking the ecology of vacant land seriously.</p>
-   <p>I use The Temporary Forest as a question about these places. This atlas identifies vegetation signals and records visible histories; it does not classify the fourteen lots as forests. Tree structure, species, management and the experience of the ground still require other kinds of evidence.</p>
-   <p>For me, the value of the atlas is the closer attention it asks for before treating every vacant parcel as equivalent. Its contribution is a dated, inspectable account of a small set of places within a much larger city.</p>
-   <details class="atlas-further-work"><summary>What remains outside this atlas</summary><p>No field visits were conducted. The wider canopy, heat-vulnerability and development comparisons proposed earlier were not completed. The final study retains the citywide inventory as context and limits its parcel-level conclusions to East New York.</p></details>
-  </div>
- </div></section>
-
  <section class="atlas-sources-section atlas-width" id="sources" aria-labelledby="sources-title">
-  <div class="atlas-section-heading"><p class="atlas-kicker">Sources and methods</p><h2 id="sources-title">Keep the dates attached.</h2><p>Each source observes a different moment. A 2026 land-use record does not turn a 2022 vegetation measurement into a present-day observation.</p></div>
+  <div class="atlas-section-heading"><p class="atlas-kicker">Sources and methods</p><h2 id="sources-title">Sources</h2><p>Each source observes a different moment. A 2026 land-use record does not turn a 2022 vegetation measurement into a present-day observation.</p></div>
   <dl class="atlas-source-list">
    <div><dt>1996 and 2018</dt><dd><a href="https://maps.nyc.gov/">NYC archival aerial imagery</a>. Building-visible, open-ground or unresolved readings within present-day parcel boundaries. These snapshots do not establish continuous vacancy.</dd></div>
-   <div><dt>2022</dt><dd><a href="https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP_plus/ImageServer">USDA NAIP</a>, New York four-band imagery. Red and near-infrared bands produce NDVI; RGB bands provide the photographs. Parcel calculations use the retained EPSG 3857 image grid. Cutout images use EPSG 2263 and a common 300-foot square extent.</dd></div>
-   <div><dt>2026</dt><dd><a href="https://www.nyc.gov/content/planning/pages/resources/datasets/mappluto-pluto-change">NYC Planning PLUTO and MapPLUTO 26v2</a>, land-use code 11. East New York geometry was matched from <a href="https://www.nyc.gov/assets/finance/jump/digitaxmaps.html">NYC Finance tax-lot data</a> using borough, block and lot identifiers. Current boundaries may differ from historical boundaries.</dd></div>
+   <div><dt>2022</dt><dd><a href="https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP_plus/ImageServer">USDA NAIP</a>, New York four-band imagery. Red and near-infrared bands produce NDVI; RGB bands provide the photographs. Parcel calculations use the retained EPSG 3857 image grid. The archive and paired photographs share an approximately 450-foot square ground context. The companion map also contains parcel cutouts prepared in EPSG 2263 at a 300-foot square extent.</dd></div>
+   <div><dt>2026</dt><dd><a href="https://www.nyc.gov/content/planning/pages/resources/datasets/mappluto-pluto-change">NYC Planning PLUTO and MapPLUTO 26v2</a>, August 2026 snapshot, land-use code 11. The study retains this version for comparability; the live dataset has since changed. East New York geometry was matched from <a href="https://www.nyc.gov/assets/finance/jump/digitaxmaps.html">NYC Finance tax-lot data</a> using borough, block and lot identifiers. Current boundaries may differ from historical boundaries.</dd></div>
    <div><dt>Map context</dt><dd><a href="https://data.cityofnewyork.us/City-Government/2020-Neighborhood-Tabulation-Areas-NTAs-/9nt8-h7nd">2020 Neighborhood Tabulation Areas</a> supply dissolved borough outlines. NAD83 New York Long Island, US survey feet - EPSG 2263. The interactive companion retains its own basemap attribution.</dd></div>
-   <div><dt>Making the atlas</dt><dd>Materials developed through Assignments 2, 3 and 4 were edited into this narrative website. The spatial workflow, dated images, code and downloadable values make the interpretation inspectable. <a href={url("assignment05-code-provenance.txt")}>Code origins and AI assistance</a>.</dd></div>
+   <div><dt>Making the atlas</dt><dd>Materials developed through Assignments 2, 3 and 4 were edited into this narrative website. The atlas uses administrative records and image-based measurements. It does not classify forest cover or measure habitat quality, public access or cooling benefits. The spatial workflow, dated images, code and downloadable values remain inspectable. <a href={url("assignment05-code-provenance.txt")}>Code origins and AI assistance</a>.</dd></div>
   </dl>
   <div class="atlas-resource-links"><a href={url("data/assignment04/field_register.csv")} download>Parcel measurements</a><a href={url("data/final-atlas/threshold-sensitivity.json")} download>Threshold check and calculation notes</a><a href="https://github.com/mere0125/astro-maplibre-template">Project repository</a><a href={url("assignment_04/")}>Interactive map</a></div>
  </section>

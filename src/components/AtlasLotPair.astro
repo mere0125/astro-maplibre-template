@@ -1,0 +1,166 @@
+---
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { url } from "@lib/utils";
+
+type PhotoYear = "1996" | "2018" | "2022";
+type ParcelRecord = {
+  bbl: string;
+  address: string;
+  condition_1996: string;
+  condition_2018: string;
+  veg_pct: number;
+  current_status: string;
+  history_group: "open_in_both" | "built_then_open";
+  history_label: string;
+};
+const layer = JSON.parse(await readFile(resolve("public/data/assignment04/parcels.geojson"), "utf8")) as {
+  features: { properties: ParcelRecord }[];
+};
+const manifest = JSON.parse(await readFile(resolve("public/data/assignment04/manifest.json"), "utf8")) as {
+  images: Record<string, Record<string, string>>;
+  image_display: { context_side_feet: number };
+};
+const titleCase = (value: string) => value.toLowerCase().replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+const parcels = layer.features.map(({ properties }) => ({
+  ...properties,
+  address: titleCase(properties.address),
+  history_label: properties.history_group === "open_in_both"
+    ? "Open ground in 1996 and 2018"
+    : "Building visible in 1996; open ground in 2018",
+  images: {
+    "1996": url(manifest.images[properties.bbl]["1996"]),
+    "2018": url(manifest.images[properties.bbl]["2018"]),
+    "2022": url(manifest.images[properties.bbl]["2022_rgb"]),
+  },
+})).sort((a, b) => a.address.localeCompare(b.address) || a.bbl.localeCompare(b.bbl));
+const left = parcels.find((parcel) => parcel.bbl === "3037250012")!;
+const right = parcels.find((parcel) => parcel.bbl === "3040630052")!;
+const starting = [left, right];
+const years: PhotoYear[] = ["1996", "2018", "2022"];
+---
+
+<section class="lot-pair" data-lot-pair aria-label="Compare two dated parcel records">
+  <div class="pair-tools">
+    <div class="pair-presets" aria-label="Choose a comparison">
+      <button type="button" data-pair-preset="matching" aria-pressed="true" disabled>Same earlier readings</button>
+      <button type="button" data-pair-preset="different" aria-pressed="false" disabled>Different earlier readings</button>
+    </div>
+    <fieldset class="pair-years" disabled>
+      <legend>Show both photographs from</legend>
+      {years.map((year) => <label><input type="radio" name="pair-photo-year" value={year} checked={year === "2022"} /><span>{year}</span></label>)}
+    </fieldset>
+  </div>
+  <p class="pair-loading" data-pair-loading role="status" aria-live="polite"></p>
+
+  <div class="pair-photographs">
+    {starting.map((parcel, index) => (
+      <figure class="pair-record" data-pair-side={index === 0 ? "left" : "right"}>
+        <label class="pair-choice-label" for={"pair-parcel-" + index}>{index === 0 ? "First parcel" : "Second parcel"}</label>
+        <select id={"pair-parcel-" + index} data-pair-select disabled>
+          {parcels.map((option) => <option value={option.bbl} selected={option.bbl === parcel.bbl} disabled={option.bbl === starting[1 - index].bbl}>{option.address} - {option.bbl}</option>)}
+        </select>
+        <div class="pair-photo">
+          <img src={parcel.images["2022"]} width="512" height="512" loading="lazy" decoding="async" alt={"2022 NAIP aerial photograph of " + parcel.address + ", with the current parcel outlined."} data-pair-image />
+          <span class="pair-photo-year" data-pair-photo-year>2022</span>
+        </div>
+        <figcaption>
+          <h3 data-pair-address>{parcel.address}</h3>
+          <p class="pair-photo-condition" data-pair-photo-condition>USDA NAIP aerial photograph</p>
+          <p class="pair-record-id" data-pair-id>BBL {parcel.bbl}</p>
+          <div class="pair-evidence-links"><a href="#archive" data-pair-archive={parcel.bbl}>Open in the archive</a><a class="pair-map-link" href={url("assignment_04/") + "?parcel=" + parcel.bbl} data-pair-evidence>Parcel map</a></div>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <p class="pair-context">Each photograph shows an approximately {manifest.image_display.context_side_feet}-foot ground context, with north at the top. The pale outlines follow current parcel boundaries.</p>
+
+  <table class="pair-record-table">
+    <caption>Dated evidence for the selected pair</caption>
+    <thead><tr><th scope="col">Evidence</th><th scope="col" data-pair-table-address="left">{left.address}</th><th scope="col" data-pair-table-address="right">{right.address}</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span>1996 and 2018</span><small>Two aerial readings</small></th><td data-pair-history="left">{left.history_label}</td><td data-pair-history="right">{right.history_label}</td></tr>
+      <tr class="pair-measure-row"><th scope="row"><span>2022</span><small>Pixels above NDVI 0.20</small></th><td><strong data-pair-measure="left">{left.veg_pct.toFixed(1)}%</strong></td><td><strong data-pair-measure="right">{right.veg_pct.toFixed(1)}%</strong></td></tr>
+      <tr><th scope="row"><span>2026</span><small>MapPLUTO 26v2</small></th><td data-pair-record="left">Coded vacant</td><td data-pair-record="right">Coded vacant</td></tr>
+    </tbody>
+  </table>
+
+  <p class="pair-reading" data-pair-reading aria-live="polite" aria-atomic="true">These two lots have matching readings in 1996 and 2018. Their 2022 vegetation measurements add a different kind of evidence.</p>
+  <p class="pair-boundary-note">The photographs are separate observations, not a continuous history. The percentage measures a spectral response; tree structure and forest cover are not classified here.</p>
+  <noscript><p>The starting comparison is shown above. The individual record links provide the dated images for each lot.</p></noscript>
+  <script type="application/json" data-pair-data is:inline set:html={JSON.stringify(parcels).replace(/</g, "\\u003c")} />
+  <script type="application/json" data-pair-config is:inline set:html={JSON.stringify({ evidenceBase: url("assignment_04/") })} />
+</section>
+
+<script>
+  import "../scripts/atlas-lot-pair";
+</script>
+
+<style>
+  .lot-pair { color: #263e30; font-family: "Times New Roman", Times, serif; min-width: 0; }
+  .pair-tools { display: flex; align-items: end; justify-content: space-between; gap: 1.1rem 2rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .pair-presets { display: flex; flex-wrap: wrap; gap: .55rem; }
+  .pair-presets button { font: inherit; font-size: 1.04rem; line-height: 1.25; min-height: 44px; padding: .55rem .85rem; border: 1px solid #9aab8c; background: transparent; color: #314d37; cursor: pointer; }
+  .pair-presets button[aria-pressed="true"] { color: #f4f4e9; background: #35563d; border-color: #35563d; }
+  .pair-presets button:disabled { cursor: default; }
+  .pair-years { border: 0; padding: 0; margin: 0; display: flex; gap: .45rem; }
+  .pair-years legend { font-size: 1rem; margin-bottom: .4rem; padding: 0; color: #4c604a; }
+  .pair-years label { position: relative; cursor: pointer; }
+  .pair-years input { position: absolute; opacity: 0; }
+  .pair-years span { display: block; min-width: 3.8rem; min-height: 44px; text-align: center; padding: .5rem .65rem; font-size: 1.1rem; border-bottom: 1px solid #97a889; }
+  .pair-years input:checked + span { border-bottom: 3px solid #35563d; color: #294b33; background: #e8eddf; }
+  .pair-years input:focus-visible + span { outline: 2px solid #82513b; outline-offset: 3px; }
+  .pair-loading { min-height: 1.3em; font-size: 1rem; line-height: 1.3; color: #52634c; margin: 0 0 .6rem; }
+  .pair-photographs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(1rem,3.2vw,3.5rem); }
+  .pair-record { min-width: 0; margin: 0; }
+  .pair-choice-label { display: block; font-size: 1rem; color: #4c604a; margin-bottom: .4rem; }
+  .pair-record select { appearance: none; width: 100%; max-width: 100%; font: inherit; font-size: 1rem; padding: .65rem 2.3rem .65rem .75rem; border: 1px solid #9dac8f; border-radius: 0; color: #294433; background-color: #f6f6eb; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12' viewBox='0 0 16 12'%3E%3Cpath d='m3 4 5 4 5-4' fill='none' stroke='%23495e40' stroke-width='1.4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .7rem center; margin-bottom: 1rem; }
+  .pair-photo { position: relative; aspect-ratio: 1; overflow: hidden; background: #dce3d3; border: 1px solid #94a485; }
+  .pair-photo img { display: block; width: 100%; height: 100%; max-width: 100%; object-fit: cover; }
+  .pair-photo-year { position: absolute; left: .8rem; top: .8rem; font-size: 1.1rem; color: #25432f; padding: .18rem .6rem; background: #f4f4e9; }
+  .pair-record figcaption { margin-top: 1rem; }
+  .pair-record h3 { font-size: clamp(1.45rem,2.5vw,2.35rem); font-weight: 400; font-style: normal; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 .5rem; color: #2e4c36; }
+  .pair-record figcaption p { margin: .25rem 0; }
+  .pair-photo-condition { font-size: 1.05rem; line-height: 1.3; }
+  .pair-record-id { font-size: .95rem; color: #52634c; }
+  .pair-record a { display: inline-block; font-size: 1rem; text-underline-offset: .25em; padding-block: .3rem; margin-top: .35rem; }
+  .pair-evidence-links { display: flex; flex-wrap: wrap; gap: .15rem 1.2rem; }
+  .pair-record .pair-map-link { color: #52634c; }
+  .pair-context { max-width: 55rem; font-size: 1rem; color: #52634c; line-height: 1.4; margin: 1.6rem 0 2rem; }
+  .pair-record-table { width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; }
+  .pair-record-table caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pair-record-table th { font-weight: 400; }
+  .pair-record-table thead th { font-size: 1rem; padding: .5rem .8rem .8rem; color: #4a6045; }
+  .pair-record-table thead th:first-child { width: 23%; padding-left: 0; }
+  .pair-record-table tbody th, .pair-record-table td { vertical-align: top; border-top: 1px solid #a7b59c; padding: 1.1rem .8rem; font-size: 1.1rem; line-height: 1.35; overflow-wrap: break-word; }
+  .pair-record-table tbody th { padding-left: 0; }
+  .pair-record-table th span, .pair-record-table th small { display: block; }
+  .pair-record-table th small { font-size: .95rem; margin-top: .25rem; color: #52634c; line-height: 1.3; }
+  .pair-measure-row strong { font-size: clamp(1.8rem,3.5vw,3.2rem); line-height: 1; font-weight: 400; font-variant-numeric: tabular-nums; }
+  .pair-reading { max-width: 61rem; font-size: clamp(1.25rem,2.2vw,1.8rem); line-height: 1.28; margin: 1.8rem 0 1rem; }
+  .pair-boundary-note { max-width: 61rem; font-size: 1rem; color: #52634c; line-height: 1.4; }
+  .lot-pair :focus-visible { outline: 2px solid #82513b; outline-offset: 4px; }
+  @media(max-width:700px) {
+    .pair-tools { align-items: start; gap: 1.2rem; }
+    .pair-presets { gap: .45rem; }
+    .pair-presets button { font-size: 1rem; padding-inline: .65rem; }
+    .pair-photographs { gap: 1rem; }
+    .pair-record select { padding-left: .55rem; font-size: .94rem; }
+    .pair-record h3 { font-size: 1.3rem; line-height: 1.14; }
+    .pair-photo-condition, .pair-record a { font-size: .95rem; }
+    .pair-record-id { font-size: .9rem; }
+    .pair-photo-year { top: .45rem; left: .45rem; font-size: 1rem; }
+    .pair-record-table thead th:first-child { width: 26%; }
+    .pair-record-table thead th { font-size: .94rem; padding-inline: .45rem; }
+    .pair-record-table tbody th, .pair-record-table td { padding: .8rem .45rem; font-size: 1rem; }
+    .pair-record-table tbody th { padding-left: 0; }
+    .pair-record-table th small { font-size: .9rem; }
+  }
+  @media(max-width:370px) {
+    .pair-photographs { gap: .7rem; }
+    .pair-record select { font-size: .9rem; }
+    .pair-record h3 { font-size: 1.2rem; }
+    .pair-record-table tbody th, .pair-record-table td { font-size: .95rem; }
+  }
+</style>

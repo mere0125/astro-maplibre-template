@@ -29,8 +29,8 @@ source hashes, methods, limitations and quality checks.
 The original 0.20 group medians are close (63.1 and 63.6 percent). At 0.30
 they are 30.9 and 52.6 percent. The apparent similarity depends on the
 cutoff. This is not a causal test or a tree-canopy/forest classification.
-No field observations, new canopy mapping, heat analysis or development
-analysis were completed for this atlas.
+The atlas is an image-based study. Its measures do not establish tree
+structure, habitat quality, access or cooling benefits.
 
 Codex assistance
 Codex helped draft and revise the English text, implement Astro/CSS and
@@ -40,3 +40,19 @@ check the source data, build and working interface. The photographic
 surfaces are derived from real source imagery; no AI-generated vegetation
 or site photographs are used. The site retains explicit source dates
 and actual parcel identifiers throughout.
+
+December revision
+The opening Three.js archive displays actual 1996, 2018 and 2022 aerial
+photographs of one selected parcel, with clearly separated display levels.
+These levels organize image years, not physical height. A separate single
+image view preserves a clear front-on reading. The frames retain matched approximately
+450-foot ground contexts and their actual dates. The paired reader allows
+any two of the fourteen cases to be viewed at synchronized image years.
+These interactions replace the earlier cabinet and reflection essay.
+
+The administrative context is a retained August 2026 MapPLUTO 26v2
+snapshot. It is not a claim about the newest live release. Counts reconcile
+within the retained exports; the deleted original full-city GeoParquet
+extraction cannot be rerun from that missing temporary file. The retained
+parcel geometries, image rasters, published measurements and analysis
+scripts remain available and have been independently checked.

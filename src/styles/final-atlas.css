@@ -44,3 +44,38 @@ html{scroll-behavior:smooth;scroll-padding-top:6rem}
 @media(max-width:720px){html{scroll-padding-top:1rem}.atlas-body{font-size:1.08rem}.atlas-width{width:88%}.atlas-header{position:relative;flex-direction:column;padding-block:.8rem}.atlas-header nav{font-size:1rem;gap:.4rem 1rem}.atlas-hero{min-height:0;grid-template-columns:1fr;padding-block:3.2rem 4.8rem;gap:2rem}.atlas-intro h1{font-size:clamp(3.6rem,14vw,6rem);margin-bottom:1.2rem}.atlas-opening{font-size:1.1rem}.atlas-byline{margin-top:1.2rem!important}.atlas-pair{max-width:34rem;width:100%}.atlas-pair-lot:nth-child(2){padding-top:2rem}.atlas-pair-label{font-size:1rem}.atlas-pair-label strong{font-size:2.2rem}.atlas-hero-note{grid-column:1}.atlas-hero-date{font-size:.9rem}.atlas-body h2{font-size:clamp(2.5rem,9vw,4rem)}.atlas-section-heading{margin-bottom:2rem}.atlas-city-section,.atlas-history-section,.atlas-vegetation-section,.atlas-parcels-section,.atlas-reflection-section{padding-block:3.6rem}.atlas-city-grid,.atlas-history-intro,.atlas-history-grid,.atlas-vegetation-intro,.atlas-collection-heading,.atlas-reflection-grid{grid-template-columns:minmax(0,1fr);gap:2rem}.atlas-history-intro{margin-bottom:2rem}.atlas-counts{margin-block:1.2rem}.atlas-counts>div{grid-template-columns:7rem 1fr}.atlas-source-list>div{grid-template-columns:1fr;gap:.5rem;padding-block:1rem}.atlas-sources-section{padding-block:3.6rem}.atlas-resource-links{display:grid;gap:.7rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.atlas-body *{animation:none!important;transition:none!important}}
 @media print{.atlas-header,.atlas-wipe-input,.atlas-reading-progress{display:none}.atlas-body{font-size:11pt;color:#172b20}.atlas-width{width:94%}.atlas-hero{min-height:0}.atlas-city-section,.atlas-history-section,.atlas-vegetation-section,.atlas-parcels-section,.atlas-reflection-section{padding-block:2rem}.atlas-body h2{font-size:30pt}.atlas-body figure,.atlas-history-count,.response-figure{break-inside:avoid}}
+
+/* The opening archive is an exhibition view of dated evidence. */
+:root{--atlas-paper:#f1f3ea;--atlas-ink:#263d31;--atlas-muted:#52634e}
+.atlas-body{font-size:1.12rem}
+.atlas-body h2{font-size:clamp(2.2rem,3.5vw,3.8rem);line-height:1.08;letter-spacing:-.035em}
+.atlas-header{padding-block:.8rem}
+.atlas-header nav{gap:.35rem clamp(.75rem,1.6vw,1.8rem)}
+.atlas-entry{padding-block:2.4rem 2rem;background:radial-gradient(ellipse at 50% 58%,#dfe8d6 0%,#eff2e8 58%,#f5f5ec 100%);border-bottom:1px solid #b2bea5;isolation:isolate}
+.atlas-entry-masthead{text-align:center;position:relative;z-index:1}
+.atlas-entry-masthead .atlas-kicker{margin-bottom:.7rem!important;font-size:.98rem}
+.atlas-entry-masthead h1{font-weight:400;font-size:clamp(3.6rem,7.9vw,8rem);line-height:.98;letter-spacing:-.06em;margin:0}
+.atlas-entry-deck{font-size:clamp(1.12rem,1.7vw,1.6rem);line-height:1.3;margin:.9rem 0 .35rem!important}
+.atlas-entry-byline{font-size:.95rem;color:var(--atlas-muted);margin:0!important}
+.atlas-entry-viewer{width:min(96%,100rem);--archive-stage-height:clamp(23rem,53svh,39rem);margin-top:1rem}
+.atlas-entry-caption{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem 2rem;margin-top:1.4rem;font-size:1.03rem}
+.atlas-entry-caption p{max-width:39rem;margin:0}
+.atlas-city-section,.atlas-history-section,.atlas-vegetation-section{padding-block:4.4rem}
+.atlas-section-heading{margin-bottom:2.5rem}
+.atlas-comparison-section{position:relative;padding-block:4.6rem}
+.atlas-comparison-heading{display:grid;grid-template-columns:1fr 1fr;gap:2rem;max-width:none;align-items:end}
+.atlas-comparison-heading>p{max-width:31rem;margin:0!important}
+.atlas-comparison-links{display:flex;justify-content:space-between;gap:1rem 2rem;flex-wrap:wrap;margin-top:2rem!important}
+.atlas-anchor-alias{position:absolute;inset-block-start:0;inset-inline-start:0;width:1px;height:1px;pointer-events:none}
+.atlas-sources-section{border-top:1px solid var(--atlas-line)}
+@media(max-width:720px){
+ .atlas-entry{padding-top:2rem}
+ .atlas-entry-masthead h1{font-size:clamp(3.2rem,13.2vw,5.2rem)}
+ .atlas-entry-masthead .atlas-kicker{font-size:.95rem}
+ .atlas-entry-viewer{width:94%;--archive-stage-height:clamp(21rem,47svh,29rem);margin-top:.7rem}
+ .atlas-entry-caption,.atlas-comparison-heading{display:flex;flex-direction:column;align-items:flex-start;gap:.9rem}
+ .atlas-entry-caption{font-size:1rem}
+ .atlas-city-section,.atlas-history-section,.atlas-vegetation-section,.atlas-comparison-section{padding-block:3rem}
+ .atlas-section-heading{margin-bottom:1.8rem}
+ .atlas-body h2{font-size:clamp(2.1rem,8.5vw,3rem)}
+}
