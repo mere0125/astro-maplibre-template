@@ -58,7 +58,7 @@ async function startGarden(root:HTMLElement){
   host.append(renderer.domElement);
   const scene=new THREE.Scene();
   const sky=new THREE.Color(0xdce5d5);
-  scene.fog=new THREE.FogExp2(sky,.011);
+  scene.fog=new THREE.FogExp2(sky,.0035);
   const camera=new THREE.PerspectiveCamera(48,1,.05,240);
   const hemisphere=new THREE.HemisphereLight(0xe8f0dd,0x5b6442,2.45);scene.add(hemisphere);
   const sun=new THREE.DirectionalLight(0xffefd5,3.25);sun.position.set(-28,55,-32);sun.castShadow=true;
@@ -93,34 +93,15 @@ async function startGarden(root:HTMLElement){
   const scaleNorth=urbanRecord.ground_depth_ft*footUS/12;
   const positions=record.positions.map(point=>({x:point[0]*scaleX,z:-point[1]*scaleNorth,n:point[2]}));
   const urban=buildUrbanContext(THREE,urbanRecord,{imageUrl:config.image,streets,surveys,keep,onReady:()=>{render();wake();}});
-  // Only plant silhouettes belong on the photographic frontispiece. The research
-  // model is a separate view, with its own substrate, context and parcel line.
+  // Keep the dated aerial as one continuous photographic base. Building
+  // extrusions appear only in the separate overview so they cannot read as
+  // reconstructed facades in the close opening view.
+  urban.buildingsGroup.visible=false;
   const blockContext=new THREE.Group();
   blockContext.add(urban.group);
-  blockContext.visible=false;
+  blockContext.visible=true;
   scene.add(blockContext);
   root.classList.add("has-urban-context");
-  // A neutral level substrate is an illustration surface, not measured terrain.
-  const soilCanvas=document.createElement("canvas");soilCanvas.width=soilCanvas.height=512;
-  const ctx=soilCanvas.getContext("2d")!;ctx.fillStyle="#6d7350";ctx.fillRect(0,0,512,512);
-  for(let i=0;i<19000;i++){const light=random();ctx.fillStyle=light<.35?"rgba(32,43,21,.14)":light<.7?"rgba(160,148,99,.18)":"rgba(194,185,132,.13)";const size=.5+random()*2.5;ctx.fillRect(random()*512,random()*512,size,size);}
-  const soilTexture=keep(new THREE.CanvasTexture(soilCanvas));soilTexture.colorSpace=THREE.SRGBColorSpace;soilTexture.wrapS=soilTexture.wrapT=THREE.RepeatWrapping;soilTexture.repeat.set(18,18);
-  const soil=keep(new THREE.MeshStandardMaterial({color:0x9ba77d,map:soilTexture,roughness:1,metalness:0}));
-  // Substrate is restricted to the real parcel; the surrounding street surface
-  // comes from the dated aerial image, rather than a made-up city ground plane.
-  for(const polygon of urbanRecord.parcel_rings){
-    const shape=new THREE.Shape();
-    polygon.forEach((ring,index)=>{
-      const path=index===0?shape:new THREE.Path();
-      ring.forEach((point,i)=>{if(i===0)path.moveTo(point[0]*scaleX,point[1]*scaleNorth);else path.lineTo(point[0]*scaleX,point[1]*scaleNorth);});
-      path.closePath();if(index>0)shape.holes.push(path as import("three").Path);
-    });
-    const geometry=keep(new THREE.ShapeGeometry(shape));
-    const position=geometry.getAttribute("position"),uv=new Float32Array(position.count*2);
-    for(let i=0;i<position.count;i++){uv[i*2]=position.getX(i)/30;uv[i*2+1]=position.getY(i)/30;}
-    geometry.setAttribute("uv",new THREE.BufferAttribute(uv,2));
-    const earth=new THREE.Mesh(geometry,soil);earth.rotation.x=-Math.PI/2;earth.position.y=.002;earth.receiveShadow=true;blockContext.add(earth);
-  }
   const plantGroup=new THREE.Group();scene.add(plantGroup);
   const bladeGeometry=()=>{
     const vertices:number[]=[],uv:number[]=[],indices:number[]=[];
@@ -217,13 +198,12 @@ async function startGarden(root:HTMLElement){
   };
   let targetYaw=0,yaw=0,targetPitch=0,pitch=0,down:{x:number;y:number;pointer:number;startYaw:number;startPitch:number}|undefined;
   let viewMix=0,targetViewMix=0,moveFrom=0,movedAt=0;
-  // The close camera sits inside the actual lot near its Glenmore frontage.
-  const closePosition=new THREE.Vector3(-2.4,1.32,-12.8);
-  const closeFocus=new THREE.Vector3(.15,1.92,1.5);
-  // On the parcel's frontage normal the two mapped pavement edges intersect
-  // at (-3.46,-17.96) and (-5.31,-27.53) in (x,z) metres. This is a virtual
-  // elevated camera above their midpoint, looking south-southeast into the lot.
-  const blockPosition=new THREE.Vector3(-4.38,43,-22.74);
+  // A low oblique view shows the measured parcel within the actual 2022 aerial.
+  // The pullback then reveals the full photographic study window and recorded
+  // building heights; no street-level facade is invented.
+  const closePosition=new THREE.Vector3(-11,27,-30);
+  const closeFocus=new THREE.Vector3(.15,.35,0);
+  const blockPosition=new THREE.Vector3(0,150,-35);
   const blockFocus=new THREE.Vector3(0,2.1,0);
   const currentPosition=new THREE.Vector3(),currentFocus=new THREE.Vector3();
   const started=performance.now();
@@ -231,7 +211,7 @@ async function startGarden(root:HTMLElement){
     yaw+=(targetYaw-yaw)*.08;pitch+=(targetPitch-pitch)*.08;
     const travel=reduced?1:Math.min(1,Math.max(0,(now-movedAt)/780));
     viewMix=THREE.MathUtils.lerp(moveFrom,targetViewMix,1-Math.pow(1-travel,3));
-    (scene.fog as import("three").FogExp2).density=THREE.MathUtils.lerp(.011,.006,viewMix);
+    (scene.fog as import("three").FogExp2).density=THREE.MathUtils.lerp(.0035,.0025,viewMix);
     const entrance=reduced?1:Math.min(1,(now-started)/2300),ease=1-Math.pow(1-entrance,3);
     currentPosition.lerpVectors(closePosition,blockPosition,viewMix);
     currentFocus.lerpVectors(closeFocus,blockFocus,viewMix);
@@ -266,17 +246,18 @@ async function startGarden(root:HTMLElement){
   document.addEventListener("atlas:street-view",onStreetView);
   const showView=(useBlock:boolean)=>{
     blockView=useBlock;
-    blockContext.visible=blockView;
+    blockContext.visible=true;
+    urban.buildingsGroup.visible=blockView;
     scene.background=blockView?sky:null;
     targetYaw=targetPitch=yaw=pitch=0;
     targetViewMix=blockView?1:0;
     // Reveal the city from above. Returning to the opening never sweeps through
     // an opaque building, even briefly, or moves the documentary photographs.
-    moveFrom=blockView?.78:0;
+    moveFrom=blockView?0:1;
     movedAt=performance.now();
     hideBuilding();
     viewButton.setAttribute("aria-pressed",String(blockView));
-    viewButton.textContent=blockView?"Back to the opening":"See the block";
+    viewButton.textContent=blockView?"Back to the lot":"See the block model";
     root.dataset.gardenCamera=blockView?"block":"frontispiece";
     resize();
     wake();
@@ -285,7 +266,7 @@ async function startGarden(root:HTMLElement){
   viewButton.addEventListener("click",onView);wake();
   const visibilityObserver=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake();else{cancelAnimationFrame(frame);frame=0;}},{threshold:.02});visibilityObserver.observe(root);
   const onVisibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else wake();};document.addEventListener("visibilitychange",onVisibility);
-  const onDown=(event:PointerEvent)=>{if(!blockView||event.button!==0)return;hideBuilding();down={x:event.clientX,y:event.clientY,pointer:event.pointerId,startYaw:targetYaw,startPitch:targetPitch};renderer.domElement.setPointerCapture(event.pointerId);};
+  const onDown=(event:PointerEvent)=>{if(event.button!==0)return;hideBuilding();down={x:event.clientX,y:event.clientY,pointer:event.pointerId,startYaw:targetYaw,startPitch:targetPitch};renderer.domElement.setPointerCapture(event.pointerId);};
   const onMove=(event:PointerEvent)=>{if(!down){if(event.pointerType!=="touch")readBuilding(event);return;}hideBuilding();const dx=event.clientX-down.x,dy=event.clientY-down.y;if(event.pointerType==="touch"&&Math.abs(dy)>Math.abs(dx))return;targetYaw=THREE.MathUtils.clamp(down.startYaw-dx*.002,-.5,.5);targetPitch=THREE.MathUtils.clamp(down.startPitch+dy*.0015,-.3,.3);wake();};
   const onUp=(event:PointerEvent)=>{const tap=down&&Math.hypot(event.clientX-down.x,event.clientY-down.y)<8;if(down&&renderer.domElement.hasPointerCapture(down.pointer))renderer.domElement.releasePointerCapture(down.pointer);down=undefined;if(tap)readBuilding(event);};
   renderer.domElement.addEventListener("pointerdown",onDown);renderer.domElement.addEventListener("pointermove",onMove);renderer.domElement.addEventListener("pointerup",onUp);renderer.domElement.addEventListener("pointercancel",onUp);renderer.domElement.addEventListener("pointerleave",hideBuilding);
@@ -311,7 +292,7 @@ async function startGarden(root:HTMLElement){
           const batch=selected.filter((_,index)=>index%sourceMeshes.length===variant);if(!batch.length)return;
           const instanced=new THREE.InstancedMesh(geometry,material,batch.length);instanced.castShadow=true;instanced.receiveShadow=true;
           const depthMaterial=keep(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:material.map,alphaMap:alpha,alphaTest:.45,side:THREE.DoubleSide}));instanced.customDepthMaterial=depthMaterial;
-          batch.forEach((point,index)=>{const h=job.height[0]+random()*(job.height[1]-job.height[0]);dummy.position.set(point.x,0,point.z);dummy.rotation.set(0,random()*Math.PI*2,0);dummy.scale.setScalar(h);dummy.updateMatrix();instanced.setMatrixAt(index,dummy.matrix);instanced.setColorAt(index,new THREE.Color().setHSL(.25+(random()-.5)*.04,.04,.83+random()*.12));});
+          batch.forEach((point,index)=>{const h=job.height[0]+random()*(job.height[1]-job.height[0]);dummy.position.set(point.x,0,point.z);dummy.rotation.set(0,random()*Math.PI*2,0);dummy.scale.setScalar(h);dummy.updateMatrix();instanced.setMatrixAt(index,dummy.matrix);instanced.setColorAt(index,new THREE.Color().setHSL(.25+(random()-.5)*.06,.32+random()*.16,.34+random()*.16));});
           instanced.instanceMatrix.needsUpdate=true;plantGroup.add(instanced);
           for(const key of ["map","normalMap","roughnessMap","metalnessMap","aoMap"] as const){const texture=material[key];if(texture)keep(texture);}
         });

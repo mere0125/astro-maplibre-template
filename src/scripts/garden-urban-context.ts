@@ -59,6 +59,7 @@ export function buildUrbanContext(THREE:Three, record:UrbanScene, options:UrbanC
     geometry.setAttribute("uv",new THREE.BufferAttribute(uv,2));
   };
   const edgeMaterial=keep(new THREE.LineBasicMaterial({color:0x586252,transparent:true,opacity:.15}));
+  const buildingsGroup=new THREE.Group();buildingsGroup.name="Recorded building footprints and roof heights";shapes.add(buildingsGroup);
   let buildingCount=0,knownHeightCount=0,surveyedCount=0;
   const identifiers=new Set<string>();
   const frontage=new Map(options.streets?.frontage_buildings?.map(record=>[record.footprint_id,record]));
@@ -72,8 +73,8 @@ export function buildUrbanContext(THREE:Three, record:UrbanScene, options:UrbanC
     mesh.name="NYC OTI "+building.id;mesh.castShadow=Boolean(survey)||hasHeight;mesh.receiveShadow=true;mesh.position.z=.008;
     mesh.userData={frontage:frontage.get(building.id),recordId:building.id,roofHeightFt:building.height_ft,surveyed:Boolean(survey),units:"US survey feet",material:"2022 aerial pixels on roofs; neutral display tone on walls"};
     if(survey)surveyedCount++;
-    shapes.add(mesh);
-    const edges=new THREE.LineSegments(keep(new THREE.EdgesGeometry(geometry,38)),edgeMaterial);edges.position.z=.01;shapes.add(edges);
+    buildingsGroup.add(mesh);
+    const edges=new THREE.LineSegments(keep(new THREE.EdgesGeometry(geometry,38)),edgeMaterial);edges.position.z=.01;buildingsGroup.add(edges);
     identifiers.add(building.id.split("-")[0]);buildingCount++;if(hasHeight)knownHeightCount++;
   }
   const ground=new THREE.Mesh(keep(new THREE.PlaneGeometry(groundWidthM,groundDepthM)),keep(new THREE.MeshStandardMaterial({map:groundMap,color:0xf1f0dc,roughness:1,metalness:0})));
@@ -117,5 +118,5 @@ export function buildUrbanContext(THREE:Three, record:UrbanScene, options:UrbanC
   const boundaryCream=keep(new THREE.MeshBasicMaterial({color:0xe3e8bb,side:THREE.DoubleSide,toneMapped:false,depthWrite:false}));
   for(const polygon of record.parcel_rings)for(const ring of polygon){addRibbon(ring,.34,.035,boundaryShadow);addRibbon(ring,.14,.041,boundaryCream);}
   group.userData={...group.userData,footprintParts:buildingCount,uniqueBuildingRecords:identifiers.size,knownHeightParts:knownHeightCount,groundWidthM,groundDepthM,axisUnits:"metres converted from US survey feet",boundary:"Map graphic following the exact recorded parcel rings",surveyedBuildingParts:surveyedCount,sidewalkParts:options.streets?.sidewalks.length??0,pavementEdgeParts:options.streets?.pavement_edges.length??0,material:"2022 photographic ground and projected roofs; neutral walls",imageYear:record.image_year};
-  return {group,boundary,buildingCount,knownHeightCount,groundWidthM,groundDepthM};
+  return {group,boundary,buildingsGroup,buildingCount,knownHeightCount,groundWidthM,groundDepthM};
 }

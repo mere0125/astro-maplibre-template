@@ -13,17 +13,7 @@ const config = {
 };
 ---
 <section class="garden-opening" id="opening" data-garden-opening data-garden-camera="frontispiece" data-garden-renderer="fallback" aria-labelledby="garden-title">
-  <div class="garden-plates" aria-label="Archival photographs of the two adjoining properties">
-    {[{address:502, side:"east"},{address:488, side:"west"}].map(({address,side}) =>
-      <figure class={`garden-plate plate-${side}`}>
-        <a href={url("images/final-atlas/glenmore-archive/" + address + "-glenmore-tax-photo.jpg")} target="_blank" rel="noopener" aria-label={`Open the full 1980s tax photograph of ${address} Glenmore Avenue`}>
-          <img src={url("images/final-atlas/glenmore/glenmore-" + address + "-tax-photo.webp")} alt={address === 502 ? "A pale gable behind an evergreen in the historical photograph of 502." : "The house at 488 with two upstairs windows and a striped canopy over its entrance."} fetchpriority="high" />
-        </a>
-        <figcaption><strong>{address} Glenmore</strong><span>Tax photograph, 1982–1988</span></figcaption>
-      </figure>
-    )}
-  </div>
-  <div class="garden-image-fallback"><img src={url("images/assignment04/specimens/3037250012.png")} alt="2022 aerial image clipped to the lot at 492 Glenmore." width="512" height="512"/></div>
+  <div class="garden-image-fallback"><img src={url("images/assignment04/3037250012_2022.webp")} alt="2022 aerial photograph of the 492 Glenmore lot and its surrounding block." width="512" height="512" fetchpriority="high"/></div>
   <div class="garden-world" data-garden-world aria-hidden="true"></div>
   <div class="garden-atmosphere" aria-hidden="true"></div>
   <output class="garden-building-note" data-garden-building hidden></output>
@@ -35,21 +25,20 @@ const config = {
   <div class="garden-bottom">
     <div class="garden-footnote">
       <p class="garden-author">Mere Cui - 2026</p>
-      <span class="garden-illustration-label"><span class="when-front garden-drawn">Plant illustration from 2022 imagery</span><span class="when-front garden-aerial">Parcel aerial photograph, 2022</span><span class="when-block">Pale outline - tax-lot boundary</span></span>
+      <span class="garden-illustration-label"><span class="when-front">Plants are illustrative; positions follow 2022 image pixels.</span><span class="when-block">2026 building footprints and recorded roof heights.</span></span>
       <details class="garden-about">
         <summary>About this scene</summary>
         <div>
-          <p>As you look south from Glenmore Avenue, 502 is to the left of 492 and 488 is to the right. The side portraits are cut from separate 1982–1988 tax photographs. Select either house to see the complete frame and its original address slate. The house pictured at 502 predates the building recorded there in 2013.</p>
-          <p>At centre, the planting draws on 2022 aerial imagery of 492. Plant positions follow sampled pixels with NDVI above 0.20. Species, height and breeze are illustrative. The three pieces have their own viewpoints, dates and scales.</p>
-          <p>488 Glenmore Avenue and 502 Glenmore Avenue, Department of Finance 1980s Tax Photographs, Courtesy of the Municipal Archives, City of New York. <a href={url("images/final-atlas/glenmore-archive/credits.json")}>Photographic records</a>.</p>
-          <p>In the block model, the pale line follows the recorded parcel boundary. Three buildings use surfaces from the 2014 NYC survey. The others use footprints and available roof heights from the December 2026 download. The 2022 aerial image supplies ground and roof colour. Point to a building to read its record.</p>
+          <p>This is one continuous Three.js scene built over the 2022 aerial photograph. The outline follows the recorded tax-lot boundary for 492 Glenmore Avenue.</p>
+          <p>The plants are an illustration. Their positions follow sampled 2022 image pixels with NDVI above 0.20; the models, species, count, and height do not represent a field survey.</p>
+          <p>Choose “See the block model” to pull back. That view adds NYC OTI building footprints and recorded roof heights from 2026 over the 2022 image. The dates stay separate, and the model does not reconstruct building facades.</p>
           <p>Botanical models: Poly Haven, CC0. <a href={url("models/garden/asset-credits.json")}>Asset credits</a> - <a href={url("assignment_04/")+"?parcel=3037250012"}>View the source photograph</a>.</p>
         </div>
       </details>
     </div>
     <div class="garden-actions">
       <GlenmoreStreet/>
-      <button type="button" class="garden-view" data-garden-view aria-pressed="false" hidden>See the block</button>
+      <button type="button" class="garden-view" data-garden-view aria-pressed="false" hidden>See the block model</button>
       <a class="garden-enter" href="#archive">Read the atlas</a>
     </div>
   </div>
@@ -63,7 +52,7 @@ const config = {
   .garden-world :global(canvas){display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
   .garden-world :global(canvas:active){cursor:grabbing}
   .garden-opening.is-ready .garden-world{opacity:1}
-  .garden-image-fallback{opacity:.23;filter:blur(2px);transform:scale(1.035)}
+  .garden-image-fallback{opacity:1;filter:none;transform:none}
   .garden-image-fallback img{width:100%;height:100%;object-fit:cover}
   .garden-opening.is-ready .garden-image-fallback{opacity:0}
   .garden-atmosphere{z-index:1;background:linear-gradient(180deg,rgba(232,237,222,.96) 0%,rgba(228,235,218,.68) 23%,transparent 54%,rgba(28,48,28,.08) 82%,rgba(30,48,28,.25) 100%)}
@@ -99,39 +88,22 @@ const config = {
   .garden-enter:hover{background:#f7f6e9}
   .garden-opening :focus-visible{outline:2px solid #b9d1a0;outline-offset:5px}
   @media(min-width:701px) and (max-width:940px){.garden-actions{gap:.7rem}.garden-footnote{max-width:12rem}}
-  @media(max-width:700px){.garden-opening{--garden-header-height:120px;min-height:36rem}.garden-heading{top:2.8rem;left:5%;right:5%}.garden-heading h1{font-size:clamp(3.6rem,15vw,5.3rem);line-height:.85}.garden-place{font-size:.94rem;margin-bottom:1rem!important}.garden-deck{font-size:1.06rem;margin-top:1.15rem!important}.garden-author{font-size:.95rem}.garden-bottom{left:1.1rem;right:1.1rem;bottom:1.3rem;gap:1rem;align-items:end}.garden-actions{flex-direction:column;align-items:end;gap:.4rem}.garden-enter{font-size:1.05rem;padding:.75rem 1rem}.garden-footnote{font-size:.9rem;max-width:11rem}.garden-view{font-size:.94rem;min-height:40px;padding:.5rem .75rem}.garden-about>div{font-size:.95rem;bottom:6.1rem;max-height:calc(100svh - 12rem)}}
+  @media(max-width:700px){.garden-opening{--garden-header-height:120px;min-height:min(36rem,calc(100svh - var(--garden-header-height)))}.garden-heading{top:1.5rem;left:5%;right:5%}.garden-heading h1{font-size:clamp(2.8rem,11vw,4.5rem);line-height:.9}.garden-place{font-size:.94rem;margin-bottom:.65rem!important}.garden-deck{font-size:1.02rem;margin-top:.75rem!important}.garden-author{font-size:.94rem}.garden-bottom{left:1rem;right:1rem;bottom:.8rem;display:flex;flex-direction:column;align-items:stretch;gap:.55rem}.garden-actions{width:100%;flex-flow:row wrap;justify-content:space-between;align-items:center;gap:.35rem .55rem}.garden-enter{font-size:1rem;padding:.65rem .8rem}.garden-footnote{font-size:.88rem;max-width:none}.garden-footnote .garden-author{font-size:.94rem}.garden-view{font-size:.9rem;min-height:40px;padding:.45rem .6rem}.garden-about>div{font-size:.95rem;bottom:6.1rem;max-height:calc(100svh - 12rem)}}
   @media(prefers-reduced-motion:reduce){.garden-world,.garden-enter{transition:none}}
-  /* The opening places two dated photographic fragments around the botanical illustration. */
-  .garden-opening[data-garden-camera="frontispiece"]{background:linear-gradient(180deg,#f1f0e4 0%,#eceede 43%,#d6ddc3 64%,#a3af8f 75%,#758562 85%,#3d513b 100%)}
-  .garden-plates{position:absolute;inset:0;pointer-events:none;z-index:0}
-  .garden-plate{position:absolute;bottom:21%;height:auto;margin:0}
-  .plate-east{left:2%;width:min(31vw,50vh,24rem)}.plate-west{right:4%;width:min(24vw,40vh,18.5rem)}
-  .garden-plate::before{content:"";position:absolute;bottom:-.6%;left:10%;width:80%;height:4%;border-radius:50%;background:#3f5039;opacity:.22;filter:blur(7px)}
-  .garden-plate a{position:relative;display:block;width:100%;color:#283b2a;text-decoration:none;pointer-events:auto}
-  .garden-plate img{width:100%;height:auto;max-width:none}
-  .garden-plate figcaption{position:absolute;left:50%;bottom:calc(100% + .6rem);transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:1;line-height:1.15;color:#243628;text-shadow:0 0 7px #eef0e1}
-  .garden-plate figcaption strong{display:block;font-size:clamp(1.12rem,1.5vw,1.55rem);font-weight:400}
-  .garden-plate figcaption span{display:block;font-size:.85rem;margin-top:.22rem}
-  .garden-plate a:hover + figcaption strong{text-decoration:underline;text-underline-offset:.17em}
-  .garden-opening[data-garden-camera="block"] .garden-plates,.garden-opening[data-garden-camera="block"] .when-front,.garden-opening[data-garden-camera="frontispiece"] .when-block{display:none}
-  .garden-opening[data-garden-camera="frontispiece"] .garden-world{inset:24% 8% 0;pointer-events:none;mask-image:linear-gradient(90deg,transparent 1%,#000 23%,#000 77%,transparent 99%)}
-  .garden-opening[data-garden-camera="frontispiece"] .garden-world :global(canvas){pointer-events:none}
-  .garden-opening[data-garden-camera="frontispiece"] .garden-atmosphere{background:linear-gradient(0deg,rgba(29,45,29,.86) 0%,rgba(32,49,33,.57) 6%,transparent 16%);pointer-events:none}
-  .garden-opening .garden-image-fallback{inset:38% 30% 11%;opacity:1;filter:none;transform:none;pointer-events:none}
-  .garden-image-fallback img{object-fit:contain}
-  .garden-opening.is-ready .garden-image-fallback,.garden-opening.is-ready .garden-aerial,.garden-opening:not(.is-ready) .garden-drawn{display:none}
+  .garden-opening[data-garden-camera="block"] .when-front,.garden-opening[data-garden-camera="frontispiece"] .when-block{display:none}
+  .garden-opening[data-garden-camera="frontispiece"] .garden-atmosphere{background:linear-gradient(180deg,rgba(237,240,225,.87) 0%,rgba(232,237,220,.44) 20%,transparent 48%,rgba(28,48,28,.04) 76%,rgba(30,48,28,.3) 100%)}
+  .garden-image-fallback{pointer-events:none}
+  .garden-image-fallback img{object-fit:cover}
   .garden-opening[data-garden-camera="frontispiece"] .garden-heading{top:5%}
   .garden-opening[data-garden-camera="frontispiece"] .garden-heading h1{font-size:clamp(4.1rem,min(8vw,13.3vh),8.8rem)}
   .garden-opening[data-garden-camera="frontispiece"] .garden-heading .garden-deck{margin-top:.9rem!important}
   .garden-opening[data-garden-camera="frontispiece"] .garden-bottom{bottom:1.05rem}
   @media(max-width:700px){
-    .garden-plate{bottom:31%}.plate-east{left:0;width:41%}.plate-west{right:0;width:37%}
     .garden-opening[data-garden-camera="frontispiece"] .garden-heading{top:5%}
-    .garden-opening[data-garden-camera="frontispiece"] .garden-heading h1{font-size:clamp(3.4rem,15vw,5.1rem)}
-    .garden-opening[data-garden-camera="frontispiece"] .garden-world{inset:28% 0 0}
-    .garden-opening[data-garden-camera="frontispiece"] .garden-atmosphere{background:linear-gradient(0deg,#394c37 0%,rgba(53,74,49,.75) 12%,transparent 23%)}
-    .garden-plate figcaption strong{font-size:1rem}.garden-plate figcaption span{font-size:.75rem;white-space:nowrap}
+    .garden-opening[data-garden-camera="frontispiece"] .garden-heading h1{font-size:clamp(2.8rem,11vw,4.5rem);line-height:.9}
+    .garden-opening[data-garden-camera="frontispiece"] .garden-world{inset:0}
+    .garden-opening[data-garden-camera="frontispiece"] .garden-atmosphere{background:linear-gradient(180deg,rgba(237,240,225,.83) 0%,rgba(232,237,220,.34) 20%,transparent 48%,rgba(30,48,28,.32) 100%)}
   }
-  @media(max-height:580px) and (min-width:701px){.garden-opening{min-height:32rem}.garden-plate{bottom:23%}.garden-opening[data-garden-camera="frontispiece"] .garden-heading{top:3%}}
+  @media(max-height:580px) and (min-width:701px){.garden-opening{min-height:32rem}.garden-opening[data-garden-camera="frontispiece"] .garden-heading{top:3%}}
   @media print{.garden-world,.garden-atmosphere,.garden-view{display:none!important}.garden-opening{height:30rem;min-height:0}.garden-image-fallback{opacity:.5}.garden-bottom{color:#263f2c;text-shadow:none}.garden-about{display:none}}
 </style>
