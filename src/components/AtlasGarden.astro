@@ -18,9 +18,10 @@ const config = {
   <div class="garden-atmosphere" aria-hidden="true"></div>
   <output class="garden-building-note" data-garden-building hidden></output>
   <div class="garden-heading">
-    <p class="garden-place">492 Glenmore Avenue - East New York</p>
+    <p class="garden-place">New York City - East New York study</p>
     <h1 id="garden-title">The Temporary <br/>Forest</h1>
-    <p class="garden-deck">Vacant land and its changing surfaces</p>
+    <p class="garden-deck">A citywide inventory, read through 14 selected lots</p>
+    <p class="garden-address">Opening scene - 492 Glenmore Avenue</p>
   </div>
   <div class="garden-bottom">
     <div class="garden-footnote">
@@ -63,10 +64,11 @@ const config = {
   .garden-building-note[hidden]{display:none}
   .garden-heading{position:absolute;top:clamp(2.2rem,5.7vh,5rem);left:4%;right:4%;z-index:2;text-align:center;pointer-events:none}
   .garden-place{font-size:1rem;line-height:1.3;margin:0 0 1.1rem!important;color:#445c42}
+  .garden-address{font:400 .92rem/1.25 "Times New Roman",Times,serif;margin:.45rem 0 0!important;color:#52664b;text-shadow:0 1px 10px rgba(234,240,224,.9)}
   .garden-heading h1{font:400 clamp(4.3rem,8.4vw,8.6rem)/.82 "Times New Roman",Times,serif;letter-spacing:-.065em;margin:0!important;color:#203b2a;text-shadow:0 1px 22px rgba(231,237,222,.42)}
   .garden-opening[data-garden-camera="block"] .garden-heading h1{font-size:clamp(2rem,3.6vw,3.5rem);line-height:.97;letter-spacing:-.04em}
   .garden-opening[data-garden-camera="block"] .garden-heading h1 br{display:none}
-  .garden-opening[data-garden-camera="block"] .garden-place,.garden-opening[data-garden-camera="block"] .garden-deck{display:none}
+  .garden-opening[data-garden-camera="block"] .garden-place,.garden-opening[data-garden-camera="block"] .garden-deck,.garden-opening[data-garden-camera="block"] .garden-address{display:none}
   .garden-opening[data-garden-camera="block"] .garden-atmosphere{background:linear-gradient(180deg,rgba(232,237,222,.8),transparent 30%,transparent 76%,rgba(30,48,28,.32))}
   .garden-deck{font:400 clamp(1.08rem,1.65vw,1.4rem)/1.3 "Times New Roman",Times,serif;margin:.8rem 0 .5rem!important;color:#344e36;text-shadow:0 1px 10px rgba(234,240,224,.9)}
   .garden-author{font-size:1rem;line-height:1.3;margin:0!important;color:#4d6247}
