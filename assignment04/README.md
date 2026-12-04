@@ -4,7 +4,7 @@ Assignment 4 - Representation and Interactivity
 
 Mere Cui - 10 November 2026
 
-This interactive field index carries the existing project from a citywide administrative inventory into a close reading of fourteen East New York lots. It accompanies the completed narrative website at [final_atlas](https://mere0125.github.io/astro-maplibre-template/final_atlas/). The final format was revised from the proposal's static PDF to a website.
+This interactive field index carries the existing project from a citywide administrative inventory into a close reading of fourteen East New York lots. It accompanies the completed narrative website at [final_atlas](https://mere0125.github.io/the-temporary-forest/final_atlas/). The final format was revised from the proposal's static PDF to a website.
 
 The question is how to represent the living surfaces hidden within the category “vacant land” while keeping the limits of the evidence visible. The citywide map provides context. The East New York pilot provides historical snapshots and a measured vegetation response.
 
@@ -12,8 +12,8 @@ The question is how to represent the living surfaces hidden within the category 
 
 The [Assignment 4 brief](https://designpractices.org/assignments/04-representation/) asks for the files needed to run the interactive map and or a GitHub-hosted project link, together with a text file documenting where the code comes from. The work will be presented in small groups on November 13.
 
-- [Interactive field index](https://mere0125.github.io/astro-maplibre-template/assignment_04/)
-- [Project repository](https://github.com/mere0125/astro-maplibre-template)
+- [Interactive field index](https://mere0125.github.io/the-temporary-forest/assignment_04/)
+- [Project repository](https://github.com/mere0125/the-temporary-forest)
 - `CODE_PROVENANCE.txt` - mandatory code-origin statement
 
 A PDF is not listed as an Assignment 4 deliverable. This submission is distinct from the tutorial submissions, although they share a repository and some source data.
@@ -64,7 +64,7 @@ NDVI measures spectral vegetation response. It does not establish tree canopy, s
 
 ## Technical handoff
 
-The source lives in the existing `astro-maplibre-template` repository. The Assignment 4 route is `assignment_04`. The repository includes its dependency lockfile and GitHub Pages build workflow.
+The source lives in the existing `the-temporary-forest` repository. The Assignment 4 route is `assignment_04`. The repository includes its dependency lockfile and GitHub Pages build workflow.
 
 With a Node version supported by the repository's `package.json`, install dependencies using `npm install`, then run `npm run dev`. The build command is `npm run build`. Network access is needed for the basemap tiles and external font or glyph resources used by the basemap.
 

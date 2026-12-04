@@ -9,7 +9,7 @@ conclusions are limited to a purposive East New York sample.
 
 Sources and course template
 https://github.com/design-practices/astro-maplibre-template
-https://mere0125.github.io/astro-maplibre-template/assignment04-code-provenance.txt
+https://mere0125.github.io/the-temporary-forest/assignment04-code-provenance.txt
 
 Three.js
 https://threejs.org/

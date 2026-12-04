@@ -14,6 +14,6 @@ export const HOME: Metadata = {
 export const SOCIALS: Socials = [
   {
     NAME: "github",
-    HREF: "https://github.com/mere0125/astro-maplibre-template",
+    HREF: "https://github.com/mere0125/the-temporary-forest",
   },
 ];
